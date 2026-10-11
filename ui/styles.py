@@ -46,6 +46,21 @@ def get_butterfly_logo_data_uri() -> str:
     return ""
 
 
+def get_matrix_grid_data_uri() -> str:
+    """Load matrix_grid.webp as a base64 data URI."""
+    try:
+        for p in [Path(__file__).parent / "matrix_grid.webp", Path(__file__).parent / "bg_grid_preview.png"]:
+            if p.exists():
+                data = base64.b64encode(p.read_bytes()).decode("ascii")
+                mime = "image/webp" if p.suffix == ".webp" else "image/png"
+                return f"data:{mime};base64,{data}"
+    except Exception:
+        pass
+    return ""
+
+
+_GRID_BG_URI = get_matrix_grid_data_uri()
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Global CSS injected into the page
 # ─────────────────────────────────────────────────────────────────────────────
@@ -59,16 +74,26 @@ GLOBAL_CSS = f"""
     padding: 0;
 }}
 
-body, .v-application {{
-    background: {COLORS['bg_primary']} !important;
+html, body, .v-application, .theme--light.v-application, .theme--dark.v-application, .v-application--wrap {{
+    background-color: {COLORS['bg_primary']} !important;
     background-image: 
-        radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 90% 75%, rgba(34, 211, 238, 0.10) 0%, transparent 50%),
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 100% 100%, 3rem 3rem, 3rem 3rem !important;
+        radial-gradient(circle at 12% 18%, rgba(124, 58, 237, 0.28) 0%, transparent 50%),
+        radial-gradient(circle at 88% 45%, rgba(192, 38, 212, 0.20) 0%, transparent 50%),
+        url('{_GRID_BG_URI}') !important;
+    background-size: 100% 100%, 100% 100%, cover !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-attachment: fixed !important;
     color: {COLORS['text_primary']} !important;
     font-family: 'Inter', sans-serif;
+}}
+
+/* ── Prevent Vuetify v-sheet from painting white boxes ── */
+.v-application .v-sheet,
+.theme--light.v-sheet,
+.theme--dark.v-sheet,
+.v-sheet:not(.v-card) {{
+    background-color: transparent !important;
 }}
 
 /* ── Scrollbar ── */

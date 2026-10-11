@@ -16,7 +16,7 @@ from ui.components import (
     DirectionPad, InteractionPanel, ButterflyPanel, IslandGrid,
     VictoryScreen, DefeatScreen,
 )
-from ui.styles import GLOBAL_CSS, COLORS, get_butterfly_logo_data_uri
+from ui.styles import GLOBAL_CSS, COLORS, get_butterfly_logo_data_uri, _GRID_BG_URI
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Global reactive state
@@ -168,90 +168,121 @@ def MenuScreen():
     butterfly_logo = get_butterfly_logo_data_uri()
 
     with solara.Column(
-        style=f"min-height:100vh; align-items:center; justify-content:center; padding:40px;",
+        style=(
+            f"min-height:100vh; align-items:center; padding:24px 32px 60px 32px; width:100%; "
+            f"background-color:{COLORS['bg_primary']}; "
+            f"background-image:radial-gradient(circle at 12% 18%, rgba(124,58,237,0.30) 0%, transparent 50%), "
+            f"radial-gradient(circle at 88% 45%, rgba(192,38,212,0.22) 0%, transparent 50%), "
+            f"url('{_GRID_BG_URI}'); "
+            f"background-size:100% 100%, 100% 100%, cover; "
+            f"background-repeat:no-repeat; background-position:center center; background-attachment:fixed;"
+        ),
         gap="0px",
     ):
-        # 3D Butterfly image (about_us.webp)
-        if butterfly_logo:
-            solara.HTML(
-                tag="div",
-                style="display:flex; justify-content:center; margin-bottom:8px;",
-                unsafe_innerHTML=f'<img src="{butterfly_logo}" style="height:120px; width:auto; filter:drop-shadow(0 0 50px rgba(168,85,247,0.55));" alt="Butterfly" />',
-            )
-
-        # Title (exact original text and styling)
+        # ── Top Navigation Bar (matching Screenshot 2026-10-12 024406) ──
         solara.HTML(
-            tag="div",
-            style="text-align:center; margin-bottom:8px;",
-            unsafe_innerHTML=f"""<div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:58px; font-weight:700; letter-spacing:5px;
-                background:linear-gradient(135deg,#c084fc,#22d3ee,#f59e0b);
-                -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
-                BUTTERFLY EFFECT</div>
-                <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:22px; letter-spacing:5px; color:{COLORS['text_secondary']}; margin-top:-4px;">
-                ISLAND SURVIVAL</div>
-                <div style="font-size:15px; color:{COLORS['text_secondary']}; margin-top:12px; font-style:italic;">
-                Every Choice Changes Your Future.</div>""",
+            tag="header",
+            style="width:100%; max-width:1280px; display:flex; align-items:center; justify-content:space-between; padding:12px 0 32px 0;",
+            unsafe_innerHTML=f"""
+            <div style="display:flex; align-items:center; gap:10px; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.12); border-radius:9999px; padding:6px 18px; backdrop-filter:blur(16px);">
+                <span style="font-size:18px;">🦋</span>
+                <span style="font-family:'Kode Mono',sans-serif; font-size:14px; font-weight:700; letter-spacing:2px; color:#fff;">M#26</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.12); border-radius:9999px; padding:5px 14px; backdrop-filter:blur(16px);">
+                <span style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.1); border-radius:9999px; padding:5px 16px; font-size:12px; font-weight:600; color:#fff;">Home</span>
+                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">About</span>
+                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">Tracks</span>
+                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">Gallery</span>
+                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">Contact</span>
+            </div>
+            <div style="display:flex; align-items:center;">
+                <button onclick="document.querySelector('.btn-start-game button')?.click()" style="background:#7c3aed; color:#fff; border:none; border-radius:9999px; padding:8px 22px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 15px rgba(124,58,237,0.5); display:flex; align-items:center; gap:6px;">Start Game ↗</button>
+            </div>
+            """,
         )
 
-        # Story card (exact original text)
-        solara.HTML(
-            tag="div",
-            style=f"background:{COLORS['bg_panel']}; border:1px solid {COLORS['border']}; border-radius:12px; padding:20px 28px; max-width:560px; margin:24px 0; text-align:center; color:{COLORS['text_secondary']}; font-size:14px; line-height:1.7;",
-            unsafe_innerHTML=(
-                "Stranded on a mysterious island after a storm destroys your boat, "
-                "you must explore, gather resources, and repair a rescue beacon before the final storm arrives. "
-                "<br><br>"
-                f"<strong style='color:{COLORS['accent_cyan']};'>Beware:</strong> decisions you make now will echo through time. "
-                "Cut a tree, and expose yourself to danger. Help a stranger, and receive unexpected aid."
-            ),
-        )
+        # ── 2-Column Hero Section (matching Screenshot 2026-10-12 024406) ──
+        with solara.Row(
+            style="width:100%; max-width:1280px; align-items:flex-start; justify-content:space-between; gap:48px; margin-top:8px; background:transparent !important;",
+        ):
+            # ── Left Column: Headline, Lore, Settings, Actions ──
+            with solara.Column(style="flex:1.2; max-width:680px; background:transparent !important;"):
+                solara.HTML(
+                    tag="div",
+                    style="margin-bottom:20px;",
+                    unsafe_innerHTML=f"""
+                    <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:64px; font-weight:900; line-height:1.05; letter-spacing:2px; color:#ffffff;">
+                        EVERYTHING<br>
+                        STARTS <span style="color:#c084fc; text-shadow:0 0 35px rgba(192,132,252,0.65);">SMALL.</span>
+                    </div>
+                    <div style="font-family:'Kode Mono',sans-serif; font-size:14px; font-weight:700; letter-spacing:3px; color:{COLORS['accent_cyan']}; margin-top:14px; text-transform:uppercase;">
+                        🦋 BUTTERFLY EFFECT : ISLAND SURVIVAL
+                    </div>
+                    <div style="color:#cbd5e1; font-size:15px; line-height:1.75; margin-top:18px;">
+                        <p style="margin-bottom:12px;">The Butterfly Effect isn't just chaos theory — it's how digital innovation works. A single line of code written in an obscure dorm room can cascade into a global paradigm shift.</p>
+                        <p style="margin-bottom:16px;">Manipal Hackathon 2026 is designed to be that inflection point. We provide the ecosystem, the intensity, and the canvas. You provide the flutter that starts the storm.</p>
+                        <div style="display:flex; align-items:center; gap:12px; margin-top:16px; margin-bottom:20px;">
+                            <div style="height:2px; width:48px; background:#ffffff;"></div>
+                            <span style="font-family:'Kode Mono',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:#ffffff;">THE METRICS OF CHAOS</span>
+                        </div>
+                    </div>
+                    """,
+                )
 
-        # Settings (exact original options and layout)
-        with solara.Column(style=f"background:{COLORS['bg_panel']}; border:1px solid {COLORS['border']}; border-radius:12px; padding:20px; max-width:420px; width:100%; margin-bottom:32px;"):
-            solara.Text("GAME SETTINGS", style=f"font-weight:700; font-size:12px; letter-spacing:2px; color:{COLORS['accent_cyan']}; margin-bottom:16px; text-align:center;")
+                # Game Settings (glass card)
+                with solara.Column(style=f"background:rgba(13,17,29,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:18px 22px; width:100%; max-width:560px; backdrop-filter:blur(16px); margin-bottom:24px; box-shadow:0 8px 32px rgba(0,0,0,0.5);"):
+                    solara.Text("GAME SETTINGS", style=f"font-weight:700; font-size:12px; letter-spacing:2px; color:{COLORS['accent_cyan']}; margin-bottom:12px;")
 
-            solara.Text("Difficulty:", style=f"font-size:13px; color:{COLORS['text_secondary']}; margin-bottom:6px;")
-            with solara.Row(style="gap:8px; margin-bottom:14px;"):
-                for diff_name, diff_cfg in DIFFICULTIES.items():
-                    selected = difficulty.value == diff_name
-                    style = (
-                        f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #a855f7; border-radius:8px; color:#fff; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;"
-                        if selected else
-                        f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:8px; color:{COLORS['text_secondary']}; padding:8px 16px; font-size:13px; cursor:pointer;"
+                    solara.Text("Difficulty:", style=f"font-size:13px; color:{COLORS['text_secondary']}; margin-bottom:6px;")
+                    with solara.Row(style="gap:8px; margin-bottom:12px;"):
+                        for diff_name, diff_cfg in DIFFICULTIES.items():
+                            selected = difficulty.value == diff_name
+                            style = (
+                                f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #a855f7; border-radius:8px; color:#fff; padding:7px 16px; font-size:13px; font-weight:600; cursor:pointer;"
+                                if selected else
+                                f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:8px; color:{COLORS['text_secondary']}; padding:7px 16px; font-size:13px; cursor:pointer;"
+                            )
+                            solara.Button(diff_cfg.label, on_click=lambda d=diff_name: difficulty.set(d), style=style)
+
+                    solara.Text("Island:", style=f"font-size:13px; color:{COLORS['text_secondary']}; margin-bottom:6px;")
+                    with solara.Row(style="gap:8px; flex-wrap:wrap;"):
+                        for lid in get_all_layout_ids():
+                            selected = layout_id.value == lid
+                            lay = LAYOUTS[lid]
+                            style = (
+                                f"background:linear-gradient(135deg,#1a4731,#10b981); border:2px solid #10b981; border-radius:8px; color:#fff; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;"
+                                if selected else
+                                f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:8px; color:{COLORS['text_secondary']}; padding:6px 12px; font-size:12px; cursor:pointer;"
+                            )
+                            solara.Button(lay.name, on_click=lambda l=lid: layout_id.set(l), style=style)
+
+                # CTA buttons
+                with solara.Row(style="gap:16px; align-items:center; margin-top:8px; margin-bottom:20px;"):
+                    solara.Button(
+                        "🚀 Start Game (Press Enter)",
+                        on_click=start_game,
+                        classes=["btn-start-game"],
+                        style=f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #c084fc; box-shadow:0 0 25px rgba(168,85,247,0.5); border-radius:12px; color:#fff; padding:18px 40px; font-size:18px; font-weight:700; cursor:pointer; letter-spacing:1px; min-height:60px;",
                     )
-                    solara.Button(diff_cfg.label, on_click=lambda d=diff_name: difficulty.set(d), style=style)
-
-            solara.Text("Island:", style=f"font-size:13px; color:{COLORS['text_secondary']}; margin-bottom:6px;")
-            with solara.Row(style="gap:8px; flex-wrap:wrap;"):
-                for lid in get_all_layout_ids():
-                    selected = layout_id.value == lid
-                    lay = LAYOUTS[lid]
-                    style = (
-                        f"background:linear-gradient(135deg,#1a4731,#10b981); border:2px solid #10b981; border-radius:8px; color:#fff; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer;"
-                        if selected else
-                        f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:8px; color:{COLORS['text_secondary']}; padding:7px 12px; font-size:12px; cursor:pointer;"
+                    solara.Button(
+                        "📖 Instructions",
+                        on_click=show_instructions,
+                        style=f"background:rgba(19,24,38,0.85); border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:{COLORS['text_primary']}; padding:18px 28px; font-size:16px; font-weight:600; cursor:pointer; min-height:60px; backdrop-filter:blur(10px);",
                     )
-                    solara.Button(lay.name, on_click=lambda l=lid: layout_id.set(l), style=style)
 
-        # Generous visible spacer between settings box and buttons
-        solara.HTML(
-            tag="div",
-            unsafe_innerHTML="<div style='height:54px; min-height:54px; width:100%; display:block; pointer-events:none;'>&nbsp;</div>",
-        )
-
-        # CTA buttons
-        with solara.Row(style="gap:24px; margin-top:20px !important; margin-bottom:40px !important; align-items:center; justify-content:center;"):
-            solara.Button(
-                "🚀 Start Game (Press Enter)",
-                on_click=start_game,
-                classes=["btn-start-game"],
-                style=f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #c084fc; box-shadow:0 0 25px rgba(168,85,247,0.5); border-radius:12px; color:#fff; padding:22px 56px; font-size:22px; font-weight:700; cursor:pointer; letter-spacing:1px; min-height:68px; min-width:340px;",
-            )
-            solara.Button(
-                "📖 Instructions",
-                on_click=show_instructions,
-                style=f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:12px; color:{COLORS['text_primary']}; padding:22px 36px; font-size:18px; font-weight:600; cursor:pointer; min-height:68px;",
-            )
+            # ── Right Column: 3D Glitch Butterfly (about_us.webp) ──
+            with solara.Column(style="flex:1; max-width:540px; align-items:center; justify-content:center; padding-top:20px; background:transparent !important;"):
+                if butterfly_logo:
+                    solara.HTML(
+                        tag="div",
+                        style="width:100%; display:flex; justify-content:center; align-items:center; position:relative;",
+                        unsafe_innerHTML=f"""
+                        <div style="position:relative; width:480px; max-width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center;">
+                            <div style="position:absolute; width:380px; height:380px; border-radius:50%; background:radial-gradient(circle, rgba(168,85,247,0.35) 0%, transparent 70%); filter:blur(50px); pointer-events:none;"></div>
+                            <img src="{butterfly_logo}" style="width:100%; height:auto; max-height:500px; object-fit:contain; filter:drop-shadow(0 0 50px rgba(168,85,247,0.65)); position:relative; z-index:2;" alt="Butterfly Effect" />
+                        </div>
+                        """,
+                    )
 
 
 
