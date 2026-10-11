@@ -176,7 +176,7 @@ def MenuScreen():
             solara.HTML(
                 tag="div",
                 style="display:flex; justify-content:center; margin-bottom:8px;",
-                unsafe_innerHTML=f'<img src="{butterfly_logo}" style="height:120px; width:auto; filter:drop-shadow(0 0 25px rgba(168,85,247,0.55));" alt="Butterfly" />',
+                unsafe_innerHTML=f'<img src="{butterfly_logo}" style="height:120px; width:auto; filter:drop-shadow(0 0 50px rgba(168,85,247,0.55));" alt="Butterfly" />',
             )
 
         # Title (exact original text and styling)
@@ -186,7 +186,7 @@ def MenuScreen():
             unsafe_innerHTML=f"""<div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:58px; font-weight:700; letter-spacing:5px;
                 background:linear-gradient(135deg,#c084fc,#22d3ee,#f59e0b);
                 -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
-                🦋 BUTTERFLY EFFECT</div>
+                BUTTERFLY EFFECT</div>
                 <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:22px; letter-spacing:5px; color:{COLORS['text_secondary']}; margin-top:-4px;">
                 ISLAND SURVIVAL</div>
                 <div style="font-size:15px; color:{COLORS['text_secondary']}; margin-top:12px; font-style:italic;">
@@ -207,7 +207,7 @@ def MenuScreen():
         )
 
         # Settings (exact original options and layout)
-        with solara.Column(style=f"background:{COLORS['bg_panel']}; border:1px solid {COLORS['border']}; border-radius:12px; padding:20px; max-width:420px; width:100%; margin-bottom:20px;"):
+        with solara.Column(style=f"background:{COLORS['bg_panel']}; border:1px solid {COLORS['border']}; border-radius:12px; padding:20px; max-width:420px; width:100%; margin-bottom:32px;"):
             solara.Text("GAME SETTINGS", style=f"font-weight:700; font-size:12px; letter-spacing:2px; color:{COLORS['accent_cyan']}; margin-bottom:16px; text-align:center;")
 
             solara.Text("Difficulty:", style=f"font-size:13px; color:{COLORS['text_secondary']}; margin-bottom:6px;")
@@ -233,19 +233,29 @@ def MenuScreen():
                     )
                     solara.Button(lay.name, on_click=lambda l=lid: layout_id.set(l), style=style)
 
-        # CTA buttons (exact original buttons)
-        with solara.Row(style="gap:14px; margin-top:8px; align-items:center;"):
+        # Generous visible spacer between settings box and buttons
+        solara.HTML(
+            tag="div",
+            unsafe_innerHTML="<div style='height:54px; min-height:54px; width:100%; display:block; pointer-events:none;'>&nbsp;</div>",
+        )
+
+        # CTA buttons
+        with solara.Row(style="gap:24px; margin-top:20px !important; margin-bottom:40px !important; align-items:center; justify-content:center;"):
             solara.Button(
                 "🚀 Start Game (Press Enter)",
                 on_click=start_game,
                 classes=["btn-start-game"],
-                style=f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #c084fc; box-shadow:0 0 20px rgba(168,85,247,0.4); border-radius:10px; color:#fff; padding:16px 40px; font-size:20px; font-weight:700; cursor:pointer; letter-spacing:1px;",
+                style=f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #c084fc; box-shadow:0 0 25px rgba(168,85,247,0.5); border-radius:12px; color:#fff; padding:22px 56px; font-size:22px; font-weight:700; cursor:pointer; letter-spacing:1px; min-height:68px; min-width:340px;",
             )
             solara.Button(
                 "📖 Instructions",
                 on_click=show_instructions,
-                style=f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:10px; color:{COLORS['text_primary']}; padding:16px 24px; font-size:16px; cursor:pointer;",
+                style=f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:12px; color:{COLORS['text_primary']}; padding:22px 36px; font-size:18px; font-weight:600; cursor:pointer; min-height:68px;",
             )
+
+
+
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
