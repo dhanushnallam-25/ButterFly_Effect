@@ -189,12 +189,13 @@ def MenuScreen():
                     tag="div",
                     style="margin-bottom:20px;",
                     unsafe_innerHTML=f"""
-                    <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:64px; font-weight:900; line-height:1.05; letter-spacing:2px; color:#ffffff;">
-                        EVERYTHING<br>
-                        STARTS <span style="color:#c084fc; text-shadow:0 0 35px rgba(192,132,252,0.65);">SMALL.</span>
+                    <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:54px; font-weight:900; line-height:1.1; letter-spacing:3px;
+                        background:linear-gradient(135deg,#c084fc,#22d3ee,#f59e0b);
+                        -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
+                        🦋 BUTTERFLY EFFECT
                     </div>
-                    <div style="font-family:'Kode Mono',sans-serif; font-size:14px; font-weight:700; letter-spacing:3px; color:{COLORS['accent_cyan']}; margin-top:14px; text-transform:uppercase;">
-                        🦋 BUTTERFLY EFFECT : ISLAND SURVIVAL
+                    <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:20px; font-weight:700; letter-spacing:4px; color:{COLORS['text_secondary']}; margin-top:6px; text-transform:uppercase;">
+                        ISLAND SURVIVAL
                     </div>
                     <div style="color:#cbd5e1; font-size:15px; line-height:1.75; margin-top:18px;">
                         <p style="margin-bottom:12px;">Stranded on a mysterious island after a storm destroys your boat, you must explore, gather resources, and repair a rescue beacon before the final storm arrives.</p>

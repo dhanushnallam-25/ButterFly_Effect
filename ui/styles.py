@@ -77,13 +77,11 @@ GLOBAL_CSS = f"""
 html, body, .v-application, .theme--light.v-application, .theme--dark.v-application, .v-application--wrap {{
     background-color: {COLORS['bg_primary']} !important;
     background-image: 
-        radial-gradient(circle at 12% 18%, rgba(124, 58, 237, 0.28) 0%, transparent 50%),
-        radial-gradient(circle at 88% 45%, rgba(192, 38, 212, 0.20) 0%, transparent 50%),
-        url('{_GRID_BG_URI}') !important;
-    background-size: 100% 100%, 100% 100%, cover !important;
+        radial-gradient(circle at 12% 18%, rgba(124, 58, 237, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 88% 45%, rgba(34, 211, 238, 0.08) 0%, transparent 50%) !important;
+    background-size: 100% 100%, 100% 100% !important;
     background-repeat: no-repeat !important;
     background-position: center center !important;
-    background-attachment: fixed !important;
     color: {COLORS['text_primary']} !important;
     font-family: 'Inter', sans-serif;
 }}
