@@ -62,7 +62,7 @@ def get_matrix_grid_data_uri() -> str:
 _GRID_BG_URI = get_matrix_grid_data_uri()
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Global CSS injected into the page
+# Global CSS injected into the page (High-visibility cyber grid theme)
 # ─────────────────────────────────────────────────────────────────────────────
 
 GLOBAL_CSS = f"""

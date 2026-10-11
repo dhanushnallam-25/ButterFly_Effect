@@ -179,31 +179,9 @@ def MenuScreen():
         ),
         gap="0px",
     ):
-        # ── Top Navigation Bar (matching Screenshot 2026-10-12 024406) ──
-        solara.HTML(
-            tag="header",
-            style="width:100%; max-width:1280px; display:flex; align-items:center; justify-content:space-between; padding:12px 0 32px 0;",
-            unsafe_innerHTML=f"""
-            <div style="display:flex; align-items:center; gap:10px; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.12); border-radius:9999px; padding:6px 18px; backdrop-filter:blur(16px);">
-                <span style="font-size:18px;">🦋</span>
-                <span style="font-family:'Kode Mono',sans-serif; font-size:14px; font-weight:700; letter-spacing:2px; color:#fff;">M#26</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.12); border-radius:9999px; padding:5px 14px; backdrop-filter:blur(16px);">
-                <span style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.1); border-radius:9999px; padding:5px 16px; font-size:12px; font-weight:600; color:#fff;">Home</span>
-                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">About</span>
-                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">Tracks</span>
-                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">Gallery</span>
-                <span style="padding:5px 14px; font-size:12px; color:#94a3b8; font-weight:500;">Contact</span>
-            </div>
-            <div style="display:flex; align-items:center;">
-                <button onclick="document.querySelector('.btn-start-game button')?.click()" style="background:#7c3aed; color:#fff; border:none; border-radius:9999px; padding:8px 22px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 15px rgba(124,58,237,0.5); display:flex; align-items:center; gap:6px;">Start Game ↗</button>
-            </div>
-            """,
-        )
-
         # ── 2-Column Hero Section (matching Screenshot 2026-10-12 024406) ──
         with solara.Row(
-            style="width:100%; max-width:1280px; align-items:flex-start; justify-content:space-between; gap:48px; margin-top:8px; background:transparent !important;",
+            style="width:100%; max-width:1280px; align-items:flex-start; justify-content:space-between; gap:48px; margin-top:32px; background:transparent !important;",
         ):
             # ── Left Column: Headline, Lore, Settings, Actions ──
             with solara.Column(style="flex:1.2; max-width:680px; background:transparent !important;"):
@@ -219,8 +197,8 @@ def MenuScreen():
                         🦋 BUTTERFLY EFFECT : ISLAND SURVIVAL
                     </div>
                     <div style="color:#cbd5e1; font-size:15px; line-height:1.75; margin-top:18px;">
-                        <p style="margin-bottom:12px;">The Butterfly Effect isn't just chaos theory — it's how digital innovation works. A single line of code written in an obscure dorm room can cascade into a global paradigm shift.</p>
-                        <p style="margin-bottom:16px;">Manipal Hackathon 2026 is designed to be that inflection point. We provide the ecosystem, the intensity, and the canvas. You provide the flutter that starts the storm.</p>
+                        <p style="margin-bottom:12px;">Stranded on a mysterious island after a storm destroys your boat, you must explore, gather resources, and repair a rescue beacon before the final storm arrives.</p>
+                        <p style="margin-bottom:16px;">Beware: decisions you make now will echo through time. Cut a tree, and expose yourself to danger. Help a stranger, and receive unexpected aid.</p>
                         <div style="display:flex; align-items:center; gap:12px; margin-top:16px; margin-bottom:20px;">
                             <div style="height:2px; width:48px; background:#ffffff;"></div>
                             <span style="font-family:'Kode Mono',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:#ffffff;">THE METRICS OF CHAOS</span>
