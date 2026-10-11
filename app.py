@@ -41,75 +41,111 @@ def _refresh():
 # Keyboard handler — JavaScript injection for WASD / Arrow keys
 # ─────────────────────────────────────────────────────────────────────────────
 
-KEYBOARD_JS = """
-window.initGameKeyHandler = function() {
-    if (window._bef_listener) {
-        window.removeEventListener('keydown', window._bef_listener, true);
+import base64
+
+KEYBOARD_RAW_JS = """
+(function() {
+    function attachIslandKeys() {
+        if (window._islandKeyHandler) {
+            window.removeEventListener('keydown', window._islandKeyHandler, true);
+            document.removeEventListener('keydown', window._islandKeyHandler, true);
+        }
+        window._islandKeyHandler = function(e) {
+            var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) {
+                return;
+            }
+
+            var k = (e.key || '').toLowerCase();
+            var c = e.code || '';
+            var dir = null;
+
+            if (k === 'arrowup' || k === 'up' || k === 'w' || c === 'ArrowUp' || c === 'KeyW') {
+                dir = 'up';
+            } else if (k === 'arrowdown' || k === 'down' || k === 's' || c === 'ArrowDown' || c === 'KeyS') {
+                dir = 'down';
+            } else if (k === 'arrowleft' || k === 'left' || k === 'a' || c === 'ArrowLeft' || c === 'KeyA') {
+                dir = 'left';
+            } else if (k === 'arrowright' || k === 'right' || k === 'd' || c === 'ArrowRight' || c === 'KeyD') {
+                dir = 'right';
+            }
+
+            if (dir) {
+                e.preventDefault();
+                e.stopPropagation();
+                var btn = document.querySelector('.btn-move-' + dir);
+                if (btn) {
+                    btn.click();
+                }
+                return;
+            }
+
+            if (k === 'enter') {
+                var sb = document.querySelector('.btn-start-game');
+                if (sb) {
+                    e.preventDefault();
+                    sb.click();
+                    return;
+                }
+            }
+
+            if (k === 'h' || c === 'KeyH') {
+                var hb = document.querySelector('.btn-action-hint');
+                if (hb) { e.preventDefault(); hb.click(); }
+            } else if (k === 'p' || c === 'KeyP') {
+                var pb = document.querySelector('.btn-action-pause');
+                if (pb) { e.preventDefault(); pb.click(); }
+            } else if (k === '1' || c === 'Digit1') {
+                var eb = document.querySelector('.btn-action-eat');
+                if (eb) { e.preventDefault(); eb.click(); }
+            } else if (k === '2' || c === 'Digit2') {
+                var db = document.querySelector('.btn-action-drink');
+                if (db) { e.preventDefault(); db.click(); }
+            } else if (k === '3' || c === 'Digit3') {
+                var mb = document.querySelector('.btn-action-medicine');
+                if (mb) { e.preventDefault(); mb.click(); }
+            } else if (k === ' ' || c === 'Space') {
+                var wb = document.querySelector('.btn-action-wait');
+                if (wb) { e.preventDefault(); wb.click(); }
+            } else if (k === 'e' || c === 'KeyE') {
+                var ib = document.querySelector('.btn-interact-first');
+                if (ib) { e.preventDefault(); ib.click(); }
+            }
+        };
+
+        window.addEventListener('keydown', window._islandKeyHandler, true);
+        document.addEventListener('keydown', window._islandKeyHandler, true);
     }
+
     window.onGridCellClick = function(x, y) {
-        sendAction('cell:' + x + ',' + y);
+        var pCell = document.querySelector('.grid-cell-player');
+        if (pCell) {
+            var px = parseInt(pCell.getAttribute('data-x'), 10);
+            var py = parseInt(pCell.getAttribute('data-y'), 10);
+            if (x === px + 1 && y === py) {
+                var b = document.querySelector('.btn-move-right'); if (b) b.click();
+            } else if (x === px - 1 && y === py) {
+                var b = document.querySelector('.btn-move-left'); if (b) b.click();
+            } else if (x === px && y === py + 1) {
+                var b = document.querySelector('.btn-move-up'); if (b) b.click();
+            } else if (x === px && y === py - 1) {
+                var b = document.querySelector('.btn-move-down'); if (b) b.click();
+            }
+        }
     };
-    function sendAction(act) {
-        if (act === 'up') {
-            const b = document.querySelector('.btn-move-up'); if (b) b.click();
-        } else if (act === 'down') {
-            const b = document.querySelector('.btn-move-down'); if (b) b.click();
-        } else if (act === 'left') {
-            const b = document.querySelector('.btn-move-left'); if (b) b.click();
-        } else if (act === 'right') {
-            const b = document.querySelector('.btn-move-right'); if (b) b.click();
-        } else if (act === 'hint') {
-            const b = document.querySelector('.btn-action-hint'); if (b) b.click();
-        } else if (act === 'pause') {
-            const b = document.querySelector('.btn-action-pause'); if (b) b.click();
-        } else if (act === 'eat') {
-            const b = document.querySelector('.btn-action-eat'); if (b) b.click();
-        } else if (act === 'drink') {
-            const b = document.querySelector('.btn-action-drink'); if (b) b.click();
-        } else if (act === 'medicine') {
-            const b = document.querySelector('.btn-action-medicine'); if (b) b.click();
-        } else if (act === 'wait') {
-            const b = document.querySelector('.btn-action-wait'); if (b) b.click();
-        } else if (act === 'interact') {
-            const b = document.querySelector('.btn-interact-first'); if (b) b.click();
-        }
 
-        const inp = document.querySelector('.game-key-target input');
-        if (inp) {
-            inp.value = act + ':' + Date.now();
-            inp.dispatchEvent(new Event('input', { bubbles: true }));
-            inp.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-    }
-    function onKey(e) {
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-            if (!e.target.closest('.game-key-target')) return;
-        }
-        const k = e.key ? e.key.toLowerCase() : '';
-        const code = e.code || '';
-        let act = null;
-        if (k === 'arrowup' || k === 'w' || code === 'KeyW' || code === 'ArrowUp') act = 'up';
-        else if (k === 'arrowdown' || k === 's' || code === 'KeyS' || code === 'ArrowDown') act = 'down';
-        else if (k === 'arrowleft' || k === 'a' || code === 'KeyA' || code === 'ArrowLeft') act = 'left';
-        else if (k === 'arrowright' || k === 'd' || code === 'KeyD' || code === 'ArrowRight') act = 'right';
-        else if (k === 'e' || code === 'KeyE') act = 'interact';
-        else if (k === 'h' || code === 'KeyH') act = 'hint';
-        else if (k === 'p' || code === 'KeyP') act = 'pause';
-        else if (k === '1' || code === 'Digit1') act = 'eat';
-        else if (k === '2' || code === 'Digit2') act = 'drink';
-        else if (k === '3' || code === 'Digit3') act = 'medicine';
-        else if (k === ' ' || code === 'Space') act = 'wait';
-
-        if (act) {
-            e.preventDefault();
-            e.stopPropagation();
-            sendAction(act);
-        }
-    }
-    window._bef_listener = onKey;
-    window.addEventListener('keydown', onKey, true);
-};
+    window.attachIslandKeys = attachIslandKeys;
+    attachIslandKeys();
+})();
 """
+
+_KEYBOARD_B64 = base64.b64encode(KEYBOARD_RAW_JS.encode("utf-8")).decode("ascii")
+
+KEYBOARD_INJECT_HTML = (
+    f'<img src="data:image/unknown;base64,00" style="display:none;" '
+    f'onerror="try{{if(window.attachIslandKeys){{window.attachIslandKeys();}}else{{var s=document.createElement(\'script\');s.textContent=atob(\'{_KEYBOARD_B64}\');document.head.appendChild(s);}}}}catch(e){{}}">'
+)
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -411,16 +447,7 @@ def GameScreen():
     solara.HTML(
         tag="div",
         style="display:none;",
-        unsafe_innerHTML="""<svg width="0" height="0" style="display:none;" onload="(function(){""" + KEYBOARD_JS.replace('\n', ' ') + """ window.initGameKeyHandler();})()"><script>""" + KEYBOARD_JS + """ window.initGameKeyHandler();</script></svg><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="display:none;" onload="window.initGameKeyHandler && window.initGameKeyHandler();" />""",
-    )
-    # Event bridge input
-    solara.InputText(
-        label="",
-        value=key_input,
-        on_value=handle_key_action,
-        continuous_update=True,
-        classes=["game-key-target"],
-        style="position:fixed; top:-9999px; left:-9999px; opacity:0; pointer-events:none; width:1px; height:1px;",
+        unsafe_innerHTML=KEYBOARD_INJECT_HTML,
     )
 
     # Header bar
@@ -556,6 +583,11 @@ def GameScreen():
 @solara.component
 def Page():
     solara.Style(GLOBAL_CSS)
+    solara.HTML(
+        tag="div",
+        style="display:none;",
+        unsafe_innerHTML=KEYBOARD_INJECT_HTML,
+    )
 
     cur = screen.value
     if cur == "menu":

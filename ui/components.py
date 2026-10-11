@@ -357,8 +357,9 @@ def IslandGrid(
             if is_player:
                 cell_style += f"box-shadow:0 0 14px {COLORS['player_color']}, 0 0 5px {COLORS['player_color']}; border-color:{COLORS['player_color']}; font-weight:bold; transform:scale(1.12); z-index:5;"
 
+            cell_cls = "grid-cell grid-cell-player" if is_player else "grid-cell"
             cells_html.append(
-                f'<div class="grid-cell" data-x="{cx}" data-y="{cy}" '
+                f'<div class="{cell_cls}" data-x="{cx}" data-y="{cy}" '
                 f'onclick="if(window.onGridCellClick)window.onGridCellClick({cx},{cy})" '
                 f'style="{cell_style}">{content}</div>'
             )
