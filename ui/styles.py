@@ -1,43 +1,63 @@
 """
-CSS Styles for Butterfly Effect: Island Survival.
-
-All style strings are inlined here to avoid external file dependencies.
+CSS Styles and Cyberpunk Theme for Butterfly Effect: Island Survival.
+Inspired by Manipal Hackathon 2026 (M#26 - hackathon.manipal.edu).
 """
 
+import base64
+from pathlib import Path
+
 # ─────────────────────────────────────────────────────────────────────────────
-# Design tokens
+# Design tokens — Manipal Hackathon 2026 (M#26) Palette
 # ─────────────────────────────────────────────────────────────────────────────
 
 COLORS = {
-    "bg_primary":    "#0d1117",
-    "bg_secondary":  "#161b22",
-    "bg_panel":      "#1c2333",
-    "bg_card":       "#21262d",
-    "border":        "#30363d",
-    "text_primary":  "#e6edf3",
-    "text_secondary":"#8b949e",
-    "accent_green":  "#3fb950",
-    "accent_amber":  "#d29922",
-    "accent_cyan":   "#58a6ff",
-    "accent_red":    "#f85149",
-    "accent_purple": "#bc8cff",
-    "health_green":  "#3fb950",
-    "energy_blue":   "#58a6ff",
-    "hunger_amber":  "#d29922",
-    "thirst_cyan":   "#39c5cf",
-    "grid_line":     "#21262d",
-    "player_color":  "#ffd700",
-    "hazard_color":  "#f85149",
-    "path_color":    "#58a6ff",
+    "bg_primary":     "#050508",         # Deep void obsidian
+    "bg_secondary":   "#090a10",         # Dark surface
+    "bg_panel":       "rgba(13, 16, 29, 0.85)", # Cyberpunk glass panel
+    "bg_card":        "rgba(19, 23, 38, 0.9)",  # Card surface
+    "border":         "rgba(255, 255, 255, 0.1)", # Sleek subtle glass border
+    "border_glow":    "rgba(168, 85, 247, 0.45)",# Purple neon glow
+    "border_cyan":    "rgba(34, 211, 238, 0.4)", # Cyan neon border
+    "text_primary":   "#ffffff",         # Pure white
+    "text_secondary": "#94a3b8",         # Slate 400
+    "text_muted":     "#64748b",         # Slate 500
+    "accent_purple":  "#a855f7",         # M#26 Purple
+    "accent_fuchsia": "#d946ef",         # M#26 Fuchsia
+    "accent_cyan":    "#22d3ee",         # M#26 Cyber Cyan
+    "accent_blue":    "#38bdf8",         # Electric Sky Blue
+    "accent_indigo":  "#6366f1",         # Deep Indigo
+    "accent_green":   "#10b981",         # Emerald health
+    "accent_amber":   "#f59e0b",         # Warning amber
+    "accent_red":     "#ef4444",         # Hazard / Storm red
+    "health_green":   "#10b981",
+    "energy_blue":    "#38bdf8",
+    "hunger_amber":   "#f59e0b",
+    "thirst_cyan":    "#22d3ee",
+    "grid_line":      "rgba(255, 255, 255, 0.06)",
+    "player_color":   "#22d3ee",         # Neon cyan player aura
+    "hazard_color":   "#ef4444",         # Storm / hazard glow
+    "path_color":     "#c084fc",         # Glowing purple A* path
 }
 
 
+def get_butterfly_logo_data_uri() -> str:
+    """Load the official 3D butterfly image as a base64 data URI."""
+    try:
+        path = Path(__file__).parent / "about_us.webp"
+        if path.exists():
+            data = base64.b64encode(path.read_bytes()).decode("ascii")
+            return f"data:image/webp;base64,{data}"
+    except Exception:
+        pass
+    return ""
+
+
 # ─────────────────────────────────────────────────────────────────────────────
-# Global CSS injected into the page
+# Global CSS injected into the page (M#26 Aesthetic)
 # ─────────────────────────────────────────────────────────────────────────────
 
 GLOBAL_CSS = f"""
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
 *, *::before, *::after {{
     box-sizing: border-box;
@@ -47,405 +67,190 @@ GLOBAL_CSS = f"""
 
 body, .v-application {{
     background: {COLORS['bg_primary']} !important;
+    background-image: 
+        radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 90% 75%, rgba(34, 211, 238, 0.14) 0%, transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 3rem 3rem, 3rem 3rem !important;
     color: {COLORS['text_primary']} !important;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    min-height: 100vh;
 }}
 
-/* ── Scrollbar ── */
+.font-kode {{
+    font-family: 'Kode Mono', monospace !important;
+}}
+
+.font-mono-code {{
+    font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+}}
+
+/* ── Custom Scrollbar ── */
 ::-webkit-scrollbar {{ width: 6px; height: 6px; }}
-::-webkit-scrollbar-track {{ background: {COLORS['bg_secondary']}; }}
-::-webkit-scrollbar-thumb {{ background: {COLORS['border']}; border-radius: 3px; }}
+::-webkit-scrollbar-track {{ background: rgba(5, 5, 8, 0.8); }}
+::-webkit-scrollbar-thumb {{ background: rgba(168, 85, 247, 0.3); border-radius: 4px; }}
+::-webkit-scrollbar-thumb:hover {{ background: rgba(168, 85, 247, 0.6); }}
 
-/* ── Panels ── */
-.game-panel {{
-    background: {COLORS['bg_panel']};
-    border: 1px solid {COLORS['border']};
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 8px;
-}}
-
-.game-panel-title {{
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: {COLORS['accent_cyan']};
-    margin-bottom: 8px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid {COLORS['border']};
-}}
-
-/* ── Stat bars ── */
-.stat-row {{
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-}}
-.stat-label {{
-    font-size: 12px;
-    color: {COLORS['text_secondary']};
-    width: 56px;
-    flex-shrink: 0;
-}}
-.stat-bar-outer {{
-    flex: 1;
-    height: 8px;
-    background: {COLORS['bg_card']};
-    border-radius: 4px;
-    overflow: hidden;
-    border: 1px solid {COLORS['border']};
-}}
-.stat-bar-inner {{
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.3s ease;
-}}
-.stat-value {{
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    width: 36px;
-    text-align: right;
-    color: {COLORS['text_secondary']};
-}}
-
-/* ── Grid ── */
-.island-grid-wrapper {{
-    overflow: auto;
-    border-radius: 10px;
-    border: 2px solid {COLORS['border']};
-    background: {COLORS['bg_secondary']};
-    padding: 4px;
-}}
-.island-grid {{
-    display: grid;
-    gap: 1px;
-    background: {COLORS['grid_line']};
-}}
-.grid-cell {{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 16px;
+/* ── Cyber HUD Boxes with Corner Reticles (Manipal Hackathon Style) ── */
+.cyber-card {{
     position: relative;
-    transition: filter 0.15s ease, transform 0.1s ease;
-    user-select: none;
+    background: rgba(11, 14, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    border-radius: 12px;
+    padding: 12px;
+    transition: all 0.25s ease;
 }}
-.grid-cell:hover {{
-    filter: brightness(1.4);
-    transform: scale(1.05);
-    z-index: 5;
-}}
-.grid-cell.player-cell {{
-    box-shadow: 0 0 10px {COLORS['player_color']}, 0 0 4px {COLORS['player_color']};
-    z-index: 10;
-}}
-.grid-cell.hazard-cell {{
-    animation: hazard-pulse 1.2s ease-in-out infinite;
-}}
-.grid-cell.astar-path {{
-    border: 2px solid {COLORS['path_color']};
-    box-shadow: inset 0 0 4px {COLORS['path_color']}44;
-}}
-.grid-cell.unexplored {{
-    filter: brightness(0.3) saturate(0.5);
-}}
-@keyframes hazard-pulse {{
-    0%, 100% {{ box-shadow: 0 0 6px {COLORS['hazard_color']}; }}
-    50% {{ box-shadow: 0 0 14px {COLORS['hazard_color']}, 0 0 6px #ff000055; }}
+.cyber-card:hover {{
+    border-color: rgba(34, 211, 238, 0.4);
+    box-shadow: 0 0 25px rgba(34, 211, 238, 0.15);
 }}
 
-/* ── Buttons ── */
-.game-btn {{
-    background: {COLORS['bg_card']};
-    border: 1px solid {COLORS['border']};
-    border-radius: 6px;
-    color: {COLORS['text_primary']};
-    padding: 6px 12px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    font-family: 'Inter', sans-serif;
+.corner-tl {{
+    position: absolute; top: -1px; left: -1px; width: 8px; height: 8px;
+    border-top: 2px solid {COLORS['accent_cyan']}; border-left: 2px solid {COLORS['accent_cyan']};
+    border-top-left-radius: 4px;
 }}
-.game-btn:hover {{
-    background: {COLORS['border']};
-    border-color: {COLORS['accent_cyan']};
-    color: {COLORS['accent_cyan']};
+.corner-tr {{
+    position: absolute; top: -1px; right: -1px; width: 8px; height: 8px;
+    border-top: 2px solid {COLORS['accent_cyan']}; border-right: 2px solid {COLORS['accent_cyan']};
+    border-top-right-radius: 4px;
 }}
-.game-btn:active {{
-    transform: scale(0.96);
+.corner-bl {{
+    position: absolute; bottom: -1px; left: -1px; width: 8px; height: 8px;
+    border-bottom: 2px solid {COLORS['accent_cyan']}; border-left: 2px solid {COLORS['accent_cyan']};
+    border-bottom-left-radius: 4px;
 }}
-.game-btn.primary {{
-    background: linear-gradient(135deg, #1f6feb, #388bfd);
-    border-color: #388bfd;
-    color: #fff;
-    font-weight: 600;
-}}
-.game-btn.danger {{
-    background: linear-gradient(135deg, #8b0000, #f85149);
-    border-color: #f85149;
-    color: #fff;
-}}
-.game-btn.success {{
-    background: linear-gradient(135deg, #1a4731, #3fb950);
-    border-color: #3fb950;
-    color: #fff;
+.corner-br {{
+    position: absolute; bottom: -1px; right: -1px; width: 8px; height: 8px;
+    border-bottom: 2px solid {COLORS['accent_cyan']}; border-right: 2px solid {COLORS['accent_cyan']};
+    border-bottom-right-radius: 4px;
 }}
 
-/* ── Event log ── */
-.event-log {{
-    max-height: 160px;
-    overflow-y: auto;
-    padding: 6px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    line-height: 1.7;
-    color: {COLORS['text_secondary']};
-}}
-.event-log-entry {{
-    border-left: 2px solid {COLORS['border']};
-    padding-left: 6px;
-    margin-bottom: 2px;
-    transition: border-color 0.2s;
-}}
-.event-log-entry.consequence {{
-    border-left-color: {COLORS['accent_purple']};
-    color: {COLORS['accent_purple']};
-}}
-.event-log-entry.warning {{
-    border-left-color: {COLORS['accent_amber']};
-    color: {COLORS['accent_amber']};
-}}
+/* ── Purple Glow Corner Variants ── */
+.corner-purple-tl {{ position: absolute; top: -1px; left: -1px; width: 8px; height: 8px; border-top: 2px solid {COLORS['accent_purple']}; border-left: 2px solid {COLORS['accent_purple']}; border-top-left-radius: 4px; }}
+.corner-purple-tr {{ position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; border-top: 2px solid {COLORS['accent_purple']}; border-right: 2px solid {COLORS['accent_purple']}; border-top-right-radius: 4px; }}
+.corner-purple-bl {{ position: absolute; bottom: -1px; left: -1px; width: 8px; height: 8px; border-bottom: 2px solid {COLORS['accent_purple']}; border-left: 2px solid {COLORS['accent_purple']}; border-bottom-left-radius: 4px; }}
+.corner-purple-br {{ position: absolute; bottom: -1px; right: -1px; width: 8px; height: 8px; border-bottom: 2px solid {COLORS['accent_purple']}; border-right: 2px solid {COLORS['accent_purple']}; border-bottom-right-radius: 4px; }}
 
-/* ── Butterfly chain ── */
-.chain-node {{
+/* ── Manipal Hackathon Marquee Ticker ── */
+.marquee-container {{
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 1px solid rgba(217, 70, 239, 0.25);
+    border-bottom: 1px solid rgba(217, 70, 239, 0.25);
+    background: linear-gradient(90deg, #1b0730 0%, #290945 50%, #1b0730 100%);
+    padding: 7px 0;
+}}
+.marquee-content {{
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 600;
+    gap: 20px;
+    animation: marquee-scroll 32s linear infinite;
 }}
-.chain-arrow {{
-    color: {COLORS['text_secondary']};
-    font-size: 13px;
-    margin: 0 4px;
+.marquee-container:hover .marquee-content {{
+    animation-play-state: paused;
 }}
-
-/* ── Objective banner ── */
-.objective-banner {{
-    background: linear-gradient(135deg, #0d3026, #163b2a);
-    border: 1px solid #3fb95066;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    color: {COLORS['accent_green']};
-    letter-spacing: 0.5px;
+@keyframes marquee-scroll {{
+    0% {{ transform: translateX(0%); }}
+    100% {{ transform: translateX(-50%); }}
 }}
 
-/* ── Timer ── */
-.timer-display {{
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 24px;
-    font-weight: bold;
-    text-align: center;
-    padding: 4px 0;
-}}
-.timer-urgent {{
-    color: {COLORS['accent_red']};
-    animation: timer-blink 0.8s ease-in-out infinite;
-}}
-@keyframes timer-blink {{
-    0%, 100% {{ opacity: 1; }}
-    50% {{ opacity: 0.5; }}
-}}
-
-/* ── Victory / Defeat screens ── */
-.end-screen {{
-    background: radial-gradient(ellipse at center, #0d1117 0%, #000 100%);
-    border: 2px solid;
-    border-radius: 16px;
-    padding: 40px;
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto;
-}}
-.end-screen.victory {{
-    border-color: {COLORS['accent_green']};
-    box-shadow: 0 0 40px {COLORS['accent_green']}44;
-}}
-.end-screen.defeat {{
-    border-color: {COLORS['accent_red']};
-    box-shadow: 0 0 40px {COLORS['accent_red']}44;
-}}
-.end-title {{
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 48px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    margin-bottom: 16px;
-}}
-
-/* ── Menu screen ── */
-.menu-screen {{
-    background: radial-gradient(ellipse at 50% 30%, #0d2a1e 0%, #0d1117 70%);
-    min-height: 100vh;
+/* ── Floating Pill Navigation ── */
+.nav-pill-wrapper {{
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+    margin: 8px 14px 4px;
+    border-radius: 9999px;
+    background: rgba(6, 7, 12, 0.75);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+}}
+
+/* ── Neon Buttons ── */
+.btn-cyber-primary {{
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #4f46e5 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    border-radius: 9999px !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-family: 'Kode Mono', monospace !important;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    cursor: pointer !important;
+}}
+.btn-cyber-primary:hover {{
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 0 35px rgba(168, 85, 247, 0.75) !important;
+}}
+
+/* ── Grid Cells ── */
+.grid-cell {{
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 40px;
+    border-radius: 3px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s ease, filter 0.15s ease;
 }}
-.menu-title {{
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 56px;
-    font-weight: 700;
-    letter-spacing: 4px;
-    background: linear-gradient(135deg, #3fb950, #58a6ff, #d29922);
+.grid-cell:hover {{
+    transform: scale(1.1);
+    z-index: 10;
+    filter: brightness(1.3);
+}}
+.grid-cell-player {{
+    animation: player-aura 1.5s ease-in-out infinite alternate;
+}}
+@keyframes player-aura {{
+    0% {{ box-shadow: 0 0 8px {COLORS['accent_cyan']}, 0 0 3px {COLORS['accent_cyan']}; }}
+    100% {{ box-shadow: 0 0 18px {COLORS['accent_cyan']}, 0 0 6px {COLORS['accent_cyan']}; }}
+}}
+
+/* ── Animated Gradient Text ── */
+.text-gradient-purple {{
+    background: linear-gradient(135deg, #c084fc 0%, #e879f9 50%, #818cf8 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    text-align: center;
-    margin-bottom: 8px;
 }}
-.menu-subtitle {{
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 18px;
-    letter-spacing: 3px;
-    color: {COLORS['text_secondary']};
-    text-align: center;
-    margin-bottom: 40px;
-}}
-
-/* ── Inventory item ── */
-.inv-item {{
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: {COLORS['bg_card']};
-    border: 1px solid {COLORS['border']};
-    border-radius: 6px;
-    padding: 3px 8px;
-    font-size: 12px;
-    margin: 2px;
-}}
-
-/* ── Direction pad ── */
-.dpad {{
-    display: grid;
-    grid-template-columns: repeat(3, 40px);
-    grid-template-rows: repeat(3, 40px);
-    gap: 3px;
-    justify-content: center;
-}}
-.dpad-btn {{
-    background: {COLORS['bg_card']};
-    border: 1px solid {COLORS['border']};
-    border-radius: 6px;
-    color: {COLORS['text_primary']};
-    font-size: 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.1s;
-    width: 40px;
-    height: 40px;
-}}
-.dpad-btn:hover {{
-    background: {COLORS['border']};
-    border-color: {COLORS['accent_cyan']};
-    color: {COLORS['accent_cyan']};
-}}
-.dpad-btn:active {{
-    transform: scale(0.92);
-    background: {COLORS['accent_cyan']}22;
-}}
-.dpad-center {{ opacity: 0; pointer-events: none; }}
-
-/* ── Storm overlay ── */
-.storm-banner {{
-    background: linear-gradient(135deg, #3d1a1a, #6b2a2a);
-    border: 1px solid {COLORS['accent_red']};
-    border-radius: 8px;
-    padding: 8px 14px;
-    color: {COLORS['accent_red']};
-    font-weight: 600;
-    font-size: 13px;
-    animation: storm-pulse 2s ease infinite;
-    text-align: center;
-}}
-@keyframes storm-pulse {{
-    0%, 100% {{ opacity: 1; }}
-    50% {{ opacity: 0.7; }}
-}}
-
-/* ── Responsive layout ── */
-.game-layout {{
-    display: grid;
-    grid-template-columns: 220px 1fr 220px;
-    gap: 10px;
-    padding: 10px;
-    min-height: 100vh;
-    align-items: start;
-}}
-@media (max-width: 900px) {{
-    .game-layout {{
-        grid-template-columns: 1fr;
-    }}
-}}
-
-/* ── Paused overlay ── */
-.paused-overlay {{
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.65);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 32px;
-    font-weight: 700;
-    color: {COLORS['accent_amber']};
-    letter-spacing: 4px;
-    z-index: 20;
+.text-gradient-cyan {{
+    background: linear-gradient(135deg, #ffffff 0%, #a5f3fc 50%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }}
 """
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Terrain-specific CSS colours (background-color per terrain type)
+# Terrain & Object Styling
 # ─────────────────────────────────────────────────────────────────────────────
 
 TERRAIN_BG: dict = {
-    "grass":    "#1a2e0e",
-    "water":    "#0a1f3a",
-    "forest":   "#0d1f08",
-    "mountain": "#2a2520",
-    "sand":     "#2e2617",
-    "mud":      "#221b0f",
-    "path":     "#261f12",
-    "cliff":    "#151210",
+    "grass":    "#0d2011",
+    "water":    "#071529",
+    "forest":   "#091708",
+    "mountain": "#191924",
+    "sand":     "#1f1d13",
+    "mud":      "#171410",
+    "path":     "#1b1713",
+    "cliff":    "#111116",
 }
 
 OBJECT_GLOW: dict = {
-    "supply_cache": "#d29922",
-    "camp":         "#3fb950",
-    "cave":         "#8b949e",
-    "water_source": "#39c5cf",
-    "radio_beacon": "#58a6ff",
-    "rescue_point": "#3fb950",
-    "battery":      "#d29922",
-    "medicine":     "#f78166",
-    "injured_npc":  "#ffa500",
-    "animal":       "#e8c57d",
+    "supply_cache": "#f59e0b",
+    "camp":         "#10b981",
+    "cave":         "#94a3b8",
+    "water_source": "#22d3ee",
+    "radio_beacon": "#a855f7",
+    "rescue_point": "#10b981",
+    "battery":      "#f59e0b",
+    "medicine":     "#f43f5e",
+    "injured_npc":  "#ec4899",
+    "animal":       "#fbbf24",
 }
