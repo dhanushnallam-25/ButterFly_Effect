@@ -1,47 +1,41 @@
 """
-CSS Styles and Cyberpunk Theme for Butterfly Effect: Island Survival.
-Inspired by Manipal Hackathon 2026 (M#26 - hackathon.manipal.edu).
+CSS Styles for Butterfly Effect: Island Survival.
+Theme: Cyberpunk grid background, Kode Mono & Rajdhani fonts, Hackathon neon palette.
 """
 
 import base64
 from pathlib import Path
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Design tokens — Manipal Hackathon 2026 (M#26) Palette
+# Design tokens
 # ─────────────────────────────────────────────────────────────────────────────
 
 COLORS = {
-    "bg_primary":     "#050508",         # Deep void obsidian
-    "bg_secondary":   "#090a10",         # Dark surface
-    "bg_panel":       "rgba(13, 16, 29, 0.85)", # Cyberpunk glass panel
-    "bg_card":        "rgba(19, 23, 38, 0.9)",  # Card surface
-    "border":         "rgba(255, 255, 255, 0.1)", # Sleek subtle glass border
-    "border_glow":    "rgba(168, 85, 247, 0.45)",# Purple neon glow
-    "border_cyan":    "rgba(34, 211, 238, 0.4)", # Cyan neon border
-    "text_primary":   "#ffffff",         # Pure white
-    "text_secondary": "#94a3b8",         # Slate 400
-    "text_muted":     "#64748b",         # Slate 500
-    "accent_purple":  "#a855f7",         # M#26 Purple
-    "accent_fuchsia": "#d946ef",         # M#26 Fuchsia
-    "accent_cyan":    "#22d3ee",         # M#26 Cyber Cyan
-    "accent_blue":    "#38bdf8",         # Electric Sky Blue
-    "accent_indigo":  "#6366f1",         # Deep Indigo
-    "accent_green":   "#10b981",         # Emerald health
-    "accent_amber":   "#f59e0b",         # Warning amber
-    "accent_red":     "#ef4444",         # Hazard / Storm red
-    "health_green":   "#10b981",
-    "energy_blue":    "#38bdf8",
-    "hunger_amber":   "#f59e0b",
-    "thirst_cyan":    "#22d3ee",
-    "grid_line":      "rgba(255, 255, 255, 0.06)",
-    "player_color":   "#22d3ee",         # Neon cyan player aura
-    "hazard_color":   "#ef4444",         # Storm / hazard glow
-    "path_color":     "#c084fc",         # Glowing purple A* path
+    "bg_primary":    "#050508",         # Deep obsidian void
+    "bg_secondary":  "#090d18",         # Dark surface
+    "bg_panel":      "#0d111d",         # Panel background
+    "bg_card":       "#131826",         # Card background
+    "border":        "rgba(255, 255, 255, 0.12)", # Glass border
+    "text_primary":  "#ffffff",         # Pure white
+    "text_secondary":"#94a3b8",         # Slate 400
+    "accent_green":  "#10b981",         # Emerald green
+    "accent_amber":  "#f59e0b",         # Amber
+    "accent_cyan":   "#22d3ee",         # Neon cyan
+    "accent_red":    "#ef4444",         # Red
+    "accent_purple": "#a855f7",         # Purple
+    "health_green":  "#10b981",
+    "energy_blue":   "#38bdf8",
+    "hunger_amber":  "#f59e0b",
+    "thirst_cyan":   "#22d3ee",
+    "grid_line":     "rgba(255, 255, 255, 0.08)",
+    "player_color":  "#22d3ee",         # Cyan player aura
+    "hazard_color":  "#ef4444",
+    "path_color":    "#c084fc",         # Purple A* path
 }
 
 
 def get_butterfly_logo_data_uri() -> str:
-    """Load the official 3D butterfly image as a base64 data URI."""
+    """Load about_us.webp as a base64 data URI."""
     try:
         path = Path(__file__).parent / "about_us.webp"
         if path.exists():
@@ -53,11 +47,11 @@ def get_butterfly_logo_data_uri() -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Global CSS injected into the page (M#26 Aesthetic)
+# Global CSS injected into the page
 # ─────────────────────────────────────────────────────────────────────────────
 
 GLOBAL_CSS = f"""
-@import url('https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400;600;700&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap');
 
 *, *::before, *::after {{
     box-sizing: border-box;
@@ -68,189 +62,410 @@ GLOBAL_CSS = f"""
 body, .v-application {{
     background: {COLORS['bg_primary']} !important;
     background-image: 
-        radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 90% 75%, rgba(34, 211, 238, 0.14) 0%, transparent 50%),
-        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px) !important;
+        radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 90% 75%, rgba(34, 211, 238, 0.10) 0%, transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
     background-size: 100% 100%, 100% 100%, 3rem 3rem, 3rem 3rem !important;
     color: {COLORS['text_primary']} !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
 }}
 
-.font-kode {{
-    font-family: 'Kode Mono', monospace !important;
-}}
-
-.font-mono-code {{
-    font-family: 'JetBrains Mono', 'Courier New', monospace !important;
-}}
-
-/* ── Custom Scrollbar ── */
+/* ── Scrollbar ── */
 ::-webkit-scrollbar {{ width: 6px; height: 6px; }}
-::-webkit-scrollbar-track {{ background: rgba(5, 5, 8, 0.8); }}
-::-webkit-scrollbar-thumb {{ background: rgba(168, 85, 247, 0.3); border-radius: 4px; }}
-::-webkit-scrollbar-thumb:hover {{ background: rgba(168, 85, 247, 0.6); }}
+::-webkit-scrollbar-track {{ background: {COLORS['bg_secondary']}; }}
+::-webkit-scrollbar-thumb {{ background: rgba(168, 85, 247, 0.3); border-radius: 3px; }}
 
-/* ── Cyber HUD Boxes with Corner Reticles (Manipal Hackathon Style) ── */
-.cyber-card {{
-    position: relative;
-    background: rgba(11, 14, 24, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(16px);
-    border-radius: 12px;
+/* ── Panels ── */
+.game-panel {{
+    background: {COLORS['bg_panel']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 10px;
     padding: 12px;
-    transition: all 0.25s ease;
-}}
-.cyber-card:hover {{
-    border-color: rgba(34, 211, 238, 0.4);
-    box-shadow: 0 0 25px rgba(34, 211, 238, 0.15);
+    margin-bottom: 8px;
 }}
 
-.corner-tl {{
-    position: absolute; top: -1px; left: -1px; width: 8px; height: 8px;
-    border-top: 2px solid {COLORS['accent_cyan']}; border-left: 2px solid {COLORS['accent_cyan']};
-    border-top-left-radius: 4px;
-}}
-.corner-tr {{
-    position: absolute; top: -1px; right: -1px; width: 8px; height: 8px;
-    border-top: 2px solid {COLORS['accent_cyan']}; border-right: 2px solid {COLORS['accent_cyan']};
-    border-top-right-radius: 4px;
-}}
-.corner-bl {{
-    position: absolute; bottom: -1px; left: -1px; width: 8px; height: 8px;
-    border-bottom: 2px solid {COLORS['accent_cyan']}; border-left: 2px solid {COLORS['accent_cyan']};
-    border-bottom-left-radius: 4px;
-}}
-.corner-br {{
-    position: absolute; bottom: -1px; right: -1px; width: 8px; height: 8px;
-    border-bottom: 2px solid {COLORS['accent_cyan']}; border-right: 2px solid {COLORS['accent_cyan']};
-    border-bottom-right-radius: 4px;
+.game-panel-title {{
+    font-family: 'Kode Mono', 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: {COLORS['accent_cyan']};
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid {COLORS['border']};
 }}
 
-/* ── Purple Glow Corner Variants ── */
-.corner-purple-tl {{ position: absolute; top: -1px; left: -1px; width: 8px; height: 8px; border-top: 2px solid {COLORS['accent_purple']}; border-left: 2px solid {COLORS['accent_purple']}; border-top-left-radius: 4px; }}
-.corner-purple-tr {{ position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; border-top: 2px solid {COLORS['accent_purple']}; border-right: 2px solid {COLORS['accent_purple']}; border-top-right-radius: 4px; }}
-.corner-purple-bl {{ position: absolute; bottom: -1px; left: -1px; width: 8px; height: 8px; border-bottom: 2px solid {COLORS['accent_purple']}; border-left: 2px solid {COLORS['accent_purple']}; border-bottom-left-radius: 4px; }}
-.corner-purple-br {{ position: absolute; bottom: -1px; right: -1px; width: 8px; height: 8px; border-bottom: 2px solid {COLORS['accent_purple']}; border-right: 2px solid {COLORS['accent_purple']}; border-bottom-right-radius: 4px; }}
-
-/* ── Manipal Hackathon Marquee Ticker ── */
-.marquee-container {{
-    width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    border-top: 1px solid rgba(217, 70, 239, 0.25);
-    border-bottom: 1px solid rgba(217, 70, 239, 0.25);
-    background: linear-gradient(90deg, #1b0730 0%, #290945 50%, #1b0730 100%);
-    padding: 7px 0;
-}}
-.marquee-content {{
-    display: inline-flex;
-    align-items: center;
-    gap: 20px;
-    animation: marquee-scroll 32s linear infinite;
-}}
-.marquee-container:hover .marquee-content {{
-    animation-play-state: paused;
-}}
-@keyframes marquee-scroll {{
-    0% {{ transform: translateX(0%); }}
-    100% {{ transform: translateX(-50%); }}
-}}
-
-/* ── Floating Pill Navigation ── */
-.nav-pill-wrapper {{
+/* ── Stat bars ── */
+.stat-row {{
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 8px 18px;
-    margin: 8px 14px 4px;
-    border-radius: 9999px;
-    background: rgba(6, 7, 12, 0.75);
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+    gap: 8px;
+    margin-bottom: 6px;
+}}
+.stat-label {{
+    font-size: 12px;
+    color: {COLORS['text_secondary']};
+    width: 56px;
+    flex-shrink: 0;
+}}
+.stat-bar-outer {{
+    flex: 1;
+    height: 8px;
+    background: {COLORS['bg_card']};
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid {COLORS['border']};
+}}
+.stat-bar-inner {{
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}}
+.stat-value {{
+    font-family: 'Kode Mono', monospace;
+    font-size: 11px;
+    width: 36px;
+    text-align: right;
+    color: {COLORS['text_secondary']};
 }}
 
-/* ── Neon Buttons ── */
-.btn-cyber-primary {{
-    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #4f46e5 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.25) !important;
-    border-radius: 9999px !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    font-family: 'Kode Mono', monospace !important;
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4) !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    cursor: pointer !important;
+/* ── Grid ── */
+.island-grid-wrapper {{
+    overflow: auto;
+    border-radius: 10px;
+    border: 2px solid {COLORS['border']};
+    background: {COLORS['bg_secondary']};
+    padding: 4px;
 }}
-.btn-cyber-primary:hover {{
-    transform: translateY(-1px) scale(1.02);
-    box-shadow: 0 0 35px rgba(168, 85, 247, 0.75) !important;
+.island-grid {{
+    display: grid;
+    gap: 1px;
+    background: {COLORS['grid_line']};
 }}
-
-/* ── Grid Cells ── */
 .grid-cell {{
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
+    width: 36px;
+    height: 36px;
     border-radius: 3px;
     cursor: pointer;
+    font-size: 16px;
+    position: relative;
+    transition: filter 0.15s ease, transform 0.1s ease;
     user-select: none;
-    transition: transform 0.1s ease, filter 0.15s ease;
 }}
 .grid-cell:hover {{
-    transform: scale(1.1);
+    filter: brightness(1.4);
+    transform: scale(1.05);
+    z-index: 5;
+}}
+.grid-cell.player-cell, .grid-cell.grid-cell-player {{
+    box-shadow: 0 0 12px {COLORS['player_color']}, 0 0 4px {COLORS['player_color']};
     z-index: 10;
-    filter: brightness(1.3);
 }}
-.grid-cell-player {{
-    animation: player-aura 1.5s ease-in-out infinite alternate;
+.grid-cell.hazard-cell {{
+    animation: hazard-pulse 1.2s ease-in-out infinite;
 }}
-@keyframes player-aura {{
-    0% {{ box-shadow: 0 0 8px {COLORS['accent_cyan']}, 0 0 3px {COLORS['accent_cyan']}; }}
-    100% {{ box-shadow: 0 0 18px {COLORS['accent_cyan']}, 0 0 6px {COLORS['accent_cyan']}; }}
+.grid-cell.astar-path {{
+    border: 2px solid {COLORS['path_color']};
+    box-shadow: inset 0 0 4px {COLORS['path_color']}44;
+}}
+.grid-cell.unexplored {{
+    filter: brightness(0.25) saturate(0.4);
+}}
+@keyframes hazard-pulse {{
+    0%, 100% {{ box-shadow: 0 0 6px {COLORS['hazard_color']}; }}
+    50% {{ box-shadow: 0 0 14px {COLORS['hazard_color']}, 0 0 6px #ff000055; }}
 }}
 
-/* ── Animated Gradient Text ── */
-.text-gradient-purple {{
-    background: linear-gradient(135deg, #c084fc 0%, #e879f9 50%, #818cf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+/* ── Buttons ── */
+.game-btn {{
+    background: {COLORS['bg_card']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 6px;
+    color: {COLORS['text_primary']};
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: 'Inter', sans-serif;
 }}
-.text-gradient-cyan {{
-    background: linear-gradient(135deg, #ffffff 0%, #a5f3fc 50%, #38bdf8 100%);
+.game-btn:hover {{
+    background: {COLORS['border']};
+    border-color: {COLORS['accent_cyan']};
+    color: {COLORS['accent_cyan']};
+}}
+.game-btn:active {{
+    transform: scale(0.96);
+}}
+.game-btn.primary {{
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    border-color: #a855f7;
+    color: #fff;
+    font-weight: 600;
+}}
+.game-btn.danger {{
+    background: linear-gradient(135deg, #8b0000, #f85149);
+    border-color: #f85149;
+    color: #fff;
+}}
+.game-btn.success {{
+    background: linear-gradient(135deg, #1a4731, #10b981);
+    border-color: #10b981;
+    color: #fff;
+}}
+
+/* ── Event log ── */
+.event-log {{
+    max-height: 160px;
+    overflow-y: auto;
+    padding: 6px;
+    font-family: 'Kode Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: {COLORS['text_secondary']};
+}}
+.event-log-entry {{
+    border-left: 2px solid {COLORS['border']};
+    padding-left: 6px;
+    margin-bottom: 2px;
+    transition: border-color 0.2s;
+}}
+.event-log-entry.consequence {{
+    border-left-color: {COLORS['accent_purple']};
+    color: {COLORS['accent_purple']};
+}}
+.event-log-entry.warning {{
+    border-left-color: {COLORS['accent_amber']};
+    color: {COLORS['accent_amber']};
+}}
+
+/* ── Butterfly chain ── */
+.chain-node {{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}}
+.chain-arrow {{
+    color: {COLORS['text_secondary']};
+    font-size: 13px;
+    margin: 0 4px;
+}}
+
+/* ── Objective banner ── */
+.objective-banner {{
+    background: linear-gradient(135deg, #0d3026, #163b2a);
+    border: 1px solid #10b98166;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Kode Mono', 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: {COLORS['accent_green']};
+    letter-spacing: 0.5px;
+}}
+
+/* ── Timer ── */
+.timer-display {{
+    font-family: 'Kode Mono', monospace;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    padding: 4px 0;
+}}
+.timer-urgent {{
+    color: {COLORS['accent_red']};
+    animation: timer-blink 0.8s ease-in-out infinite;
+}}
+@keyframes timer-blink {{
+    0%, 100% {{ opacity: 1; }}
+    50% {{ opacity: 0.5; }}
+}}
+
+/* ── Victory / Defeat screens ── */
+.end-screen {{
+    background: radial-gradient(ellipse at center, #0d1117 0%, #000 100%);
+    border: 2px solid;
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+}}
+.end-screen.victory {{
+    border-color: {COLORS['accent_green']};
+    box-shadow: 0 0 40px {COLORS['accent_green']}44;
+}}
+.end-screen.defeat {{
+    border-color: {COLORS['accent_red']};
+    box-shadow: 0 0 40px {COLORS['accent_red']}44;
+}}
+.end-title {{
+    font-family: 'Kode Mono', 'Rajdhani', sans-serif;
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+}}
+
+/* ── Menu screen ── */
+.menu-screen {{
+    background: radial-gradient(ellipse at 50% 30%, #1a0b2e 0%, {COLORS['bg_primary']} 70%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}}
+.menu-title {{
+    font-family: 'Kode Mono', 'Rajdhani', sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #c084fc, #22d3ee, #f59e0b);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    text-align: center;
+    margin-bottom: 8px;
+}}
+.menu-subtitle {{
+    font-family: 'Kode Mono', 'Rajdhani', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: {COLORS['text_secondary']};
+    text-align: center;
+    margin-bottom: 40px;
+}}
+
+/* ── Inventory item ── */
+.inv-item {{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: {COLORS['bg_card']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    margin: 2px;
+}}
+
+/* ── Direction pad ── */
+.dpad {{
+    display: grid;
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 40px);
+    gap: 3px;
+    justify-content: center;
+}}
+.dpad-btn {{
+    background: {COLORS['bg_card']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 6px;
+    color: {COLORS['text_primary']};
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.1s;
+    width: 40px;
+    height: 40px;
+}}
+.dpad-btn:hover {{
+    background: {COLORS['border']};
+    border-color: {COLORS['accent_cyan']};
+    color: {COLORS['accent_cyan']};
+}}
+.dpad-btn:active {{
+    transform: scale(0.92);
+    background: {COLORS['accent_cyan']}22;
+}}
+.dpad-center {{ opacity: 0; pointer-events: none; }}
+
+/* ── Storm overlay ── */
+.storm-banner {{
+    background: linear-gradient(135deg, #3d1a1a, #6b2a2a);
+    border: 1px solid {COLORS['accent_red']};
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: {COLORS['accent_red']};
+    font-weight: 600;
+    font-size: 13px;
+    animation: storm-pulse 2s ease infinite;
+    text-align: center;
+}}
+@keyframes storm-pulse {{
+    0%, 100% {{ opacity: 1; }}
+    50% {{ opacity: 0.7; }}
+}}
+
+/* ── Responsive layout ── */
+.game-layout {{
+    display: grid;
+    grid-template-columns: 210px 1fr 220px;
+    gap: 10px;
+    padding: 10px;
+    min-height: 100vh;
+    align-items: start;
+}}
+@media (max-width: 900px) {{
+    .game-layout {{
+        grid-template-columns: 1fr;
+    }}
+}}
+
+/* ── Paused overlay ── */
+.paused-overlay {{
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Kode Mono', 'Rajdhani', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: {COLORS['accent_amber']};
+    letter-spacing: 4px;
+    z-index: 20;
 }}
 """
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Terrain & Object Styling
+# Terrain & Object Colors
 # ─────────────────────────────────────────────────────────────────────────────
 
 TERRAIN_BG: dict = {
-    "grass":    "#0d2011",
-    "water":    "#071529",
-    "forest":   "#091708",
-    "mountain": "#191924",
-    "sand":     "#1f1d13",
-    "mud":      "#171410",
-    "path":     "#1b1713",
-    "cliff":    "#111116",
+    "grass":    "#112411",
+    "water":    "#091a32",
+    "forest":   "#0a1908",
+    "mountain": "#222026",
+    "sand":     "#262117",
+    "mud":      "#1c1710",
+    "path":     "#211b13",
+    "cliff":    "#131215",
 }
 
 OBJECT_GLOW: dict = {
     "supply_cache": "#f59e0b",
     "camp":         "#10b981",
-    "cave":         "#94a3b8",
+    "cave":         "#8b949e",
     "water_source": "#22d3ee",
     "radio_beacon": "#a855f7",
     "rescue_point": "#10b981",
     "battery":      "#f59e0b",
-    "medicine":     "#f43f5e",
+    "medicine":     "#f78166",
     "injured_npc":  "#ec4899",
     "animal":       "#fbbf24",
 }
