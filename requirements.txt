@@ -1,0 +1,5 @@
+mesa>=2.0.0,<3.0.0
+solara>=1.18.0
+numpy>=1.24.0
+uvicorn>=0.20.0
+pytest>=7.0.0

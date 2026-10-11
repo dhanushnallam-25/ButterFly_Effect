@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: butterfly-effect-island-survival
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: solara run app.py --host 0.0.0.0 --port $PORT --no-open
+    plan: free
+    autoDeploy: true
