@@ -192,7 +192,7 @@ def MenuScreen():
                     <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:54px; font-weight:900; line-height:1.1; letter-spacing:3px;
                         background:linear-gradient(135deg,#c084fc,#22d3ee,#f59e0b);
                         -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
-                        🦋 BUTTERFLY EFFECT
+                        <br>BUTTERFLY EFFECT
                     </div>
                     <div style="font-family:'Kode Mono','Rajdhani',sans-serif; font-size:20px; font-weight:700; letter-spacing:4px; color:{COLORS['text_secondary']}; margin-top:6px; text-transform:uppercase;">
                         ISLAND SURVIVAL
