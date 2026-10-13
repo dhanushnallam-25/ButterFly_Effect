@@ -45,12 +45,15 @@ The game will open at **http://localhost:8765** in your browser.
 | S / ↓ | Move Down |
 | A / ← | Move Left |
 | D / → | Move Right |
-| H | AI Hint |
-| P / Space | Pause / Resume |
+| H | Request AI Help (A* path & decision advice) |
+| Space | Wait turn (+5 Energy) |
+| P | Pause / Resume |
+| X | Toggle A* Auto-Simulation |
 | Click grid cell | Move to adjacent or show A* path |
 | Click nearby object button | Interact |
 
-On-screen direction pad and action buttons are always available as alternatives.
+On-screen direction pad, action buttons (Drink, Eat, Medicine, Wait, AI Help), and **A* Simulation buttons** (Auto-Run, 1 Step) are always available.
+
 
 ---
 

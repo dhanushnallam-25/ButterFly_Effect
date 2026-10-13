@@ -635,6 +635,7 @@ class IslandModel(Model):
         p = self.player
         return {
             "turn":              self.turn,
+            "turns_used":        self.turn,
             "turns_remaining":   self.turns_remaining,
             "health":            p.health,
             "energy":            p.energy,
@@ -642,8 +643,8 @@ class IslandModel(Model):
             "thirst":            p.thirst,
             "inventory":         dict(p.inventory),
             "cells_explored":    len(self.explored),
-            "resources":         self.stats["resources_collected"],
-            "side_objectives":   self.stats["side_objectives"],
+            "resources":         self.stats.get("resources_collected", 0),
+            "side_objectives":   self.stats.get("side_objectives", 0),
             "state":             self.state,
             "mission_stage":     self.mission_stage,
             "damage_taken":      self.cfg.health_start - p.health,

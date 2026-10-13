@@ -205,6 +205,9 @@ def InteractionPanel(
     on_hint: Callable,
     on_path: Callable[[Tuple], None],
     beacon_pos: Optional[Tuple[int, int]] = None,
+    on_simulate_step: Optional[Callable] = None,
+    on_simulate_toggle: Optional[Callable] = None,
+    is_simulating: bool = False,
 ):
     btn_sm = f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:6px; color:{COLORS['text_primary']}; padding:5px 10px; font-size:12px; cursor:pointer; margin:2px;"
 
@@ -219,7 +222,7 @@ def InteractionPanel(
             solara.Button("💧 Drink",    on_click=on_drink,    style=btn_sm, classes=["btn-action-drink"])
             solara.Button("💊 Medicine", on_click=on_medicine, style=btn_sm, classes=["btn-action-medicine"])
             solara.Button("⏭️ Wait",     on_click=on_wait,     style=btn_sm, classes=["btn-action-wait"])
-            solara.Button("💡 AI Hint",  on_click=on_hint,     style=btn_sm, classes=["btn-action-hint"])
+            solara.Button("💡 AI Help",  on_click=on_hint,     style=btn_sm, classes=["btn-action-hint", "btn-action-help"])
 
         # Path to beacon
         if beacon_pos:
@@ -228,6 +231,22 @@ def InteractionPanel(
                 on_click=lambda: on_path(beacon_pos),
                 style=f"{btn_sm} width:100%;",
             )
+
+        # AI Simulation section
+        solara.HTML(tag="hr", style=f"border:0; border-top:1px solid {COLORS['border']}; margin:8px 0 6px 0;")
+        solara.Text("⚡ A* SIMULATION", style=f"font-weight:700; font-size:11px; letter-spacing:1.5px; color:{COLORS['accent_amber']}; margin-bottom:6px;")
+
+        sim_btn_label = "⏹️ Stop Simulation" if is_simulating else "🤖 Auto-Run (A*)"
+        sim_btn_style = (
+            f"background:linear-gradient(135deg,rgba(239,68,68,0.85),rgba(220,38,38,0.9)); border:1px solid #ef4444; border-radius:6px; color:#fff; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; width:100%; box-shadow:0 0 12px rgba(239,68,68,0.5); margin-bottom:4px;"
+            if is_simulating else
+            f"background:linear-gradient(135deg,#7c3aed,#22d3ee); border:1px solid #38bdf8; border-radius:6px; color:#fff; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; width:100%; box-shadow:0 0 14px rgba(124,58,237,0.4); margin-bottom:4px;"
+        )
+        if on_simulate_toggle:
+            solara.Button(sim_btn_label, on_click=on_simulate_toggle, style=sim_btn_style, classes=["btn-action-simulate"])
+
+        if on_simulate_step:
+            solara.Button("⏭️ 1 Step (AI)", on_click=on_simulate_step, style=f"{btn_sm} width:100%; text-align:center; margin-bottom:4px;", classes=["btn-action-sim-step"])
 
         # Nearby interactables
         if nearby_objects:
@@ -386,6 +405,13 @@ def IslandGrid(
 
 @solara.component
 def VictoryScreen(stats: Dict[str, Any], on_restart: Callable):
+    turns_used = stats.get("turns_used") if stats.get("turns_used") is not None else stats.get("turn", 0)
+    health_rem = stats.get("health", 0)
+    explored = stats.get("cells_explored", 0)
+    resources = stats.get("resources", 0)
+    decisions = stats.get("decisions_made", 0)
+    consequences = stats.get("events_fired", 0)
+
     with solara.Column(style="align-items:center; padding:40px; min-height:80vh; justify-content:center;"):
         solara.HTML(
             tag="div",
@@ -396,27 +422,27 @@ def VictoryScreen(stats: Dict[str, Any], on_restart: Callable):
                 <div style='display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; text-align:left;'>
                     <div style='background:{COLORS["bg_card"]}; border:1px solid {COLORS["border"]}; border-radius:8px; padding:12px;'>
                         <div style='color:{COLORS["text_secondary"]}; font-size:11px; text-transform:uppercase;'>Turns Used</div>
-                        <div style='font-size:24px; font-weight:bold; color:{COLORS["text_primary"]};'>{stats.get("turns_used","?")}</div>
+                        <div style='font-size:24px; font-weight:bold; color:{COLORS["text_primary"]};'>{turns_used}</div>
                     </div>
                     <div style='background:{COLORS["bg_card"]}; border:1px solid {COLORS["border"]}; border-radius:8px; padding:12px;'>
                         <div style='color:{COLORS["text_secondary"]}; font-size:11px; text-transform:uppercase;'>Health Remaining</div>
-                        <div style='font-size:24px; font-weight:bold; color:{COLORS["health_green"]};'>{stats.get("health","?")}</div>
+                        <div style='font-size:24px; font-weight:bold; color:{COLORS["health_green"]};'>{health_rem}</div>
                     </div>
                     <div style='background:{COLORS["bg_card"]}; border:1px solid {COLORS["border"]}; border-radius:8px; padding:12px;'>
                         <div style='color:{COLORS["text_secondary"]}; font-size:11px; text-transform:uppercase;'>Cells Explored</div>
-                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_cyan"]};'>{stats.get("cells_explored","?")}</div>
+                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_cyan"]};'>{explored}</div>
                     </div>
                     <div style='background:{COLORS["bg_card"]}; border:1px solid {COLORS["border"]}; border-radius:8px; padding:12px;'>
                         <div style='color:{COLORS["text_secondary"]}; font-size:11px; text-transform:uppercase;'>Resources Collected</div>
-                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_amber"]};'>{stats.get("resources","?")}</div>
+                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_amber"]};'>{resources}</div>
                     </div>
                     <div style='background:{COLORS["bg_card"]}; border:1px solid {COLORS["border"]}; border-radius:8px; padding:12px;'>
                         <div style='color:{COLORS["text_secondary"]}; font-size:11px; text-transform:uppercase;'>Decisions Made</div>
-                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_purple"]};'>{stats.get("decisions_made","?")}</div>
+                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_purple"]};'>{decisions}</div>
                     </div>
                     <div style='background:{COLORS["bg_card"]}; border:1px solid {COLORS["border"]}; border-radius:8px; padding:12px;'>
                         <div style='color:{COLORS["text_secondary"]}; font-size:11px; text-transform:uppercase;'>Consequences Fired</div>
-                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_red"]};'>{stats.get("events_fired","?")}</div>
+                        <div style='font-size:24px; font-weight:bold; color:{COLORS["accent_red"]};'>{consequences}</div>
                     </div>
                 </div>
             """,
@@ -434,6 +460,11 @@ def VictoryScreen(stats: Dict[str, Any], on_restart: Callable):
 
 @solara.component
 def DefeatScreen(reason: str, stats: Dict[str, Any], on_restart: Callable):
+    turns_used = stats.get("turns_used") if stats.get("turns_used") is not None else stats.get("turn", 0)
+    explored = stats.get("cells_explored", 0)
+    resources = stats.get("resources", 0)
+    decisions = stats.get("decisions_made", 0)
+
     with solara.Column(style="align-items:center; padding:40px; min-height:80vh; justify-content:center;"):
         solara.HTML(
             tag="div",
@@ -443,11 +474,11 @@ def DefeatScreen(reason: str, stats: Dict[str, Any], on_restart: Callable):
                 <div style='font-size:16px; color:{COLORS["text_secondary"]}; margin-bottom:16px;'>{reason}</div>
                 <div style='background:{COLORS["bg_card"]}; border:1px solid {COLORS["border"]}; border-radius:8px; padding:16px; margin-bottom:20px; text-align:left;'>
                     <div style='font-size:12px; color:{COLORS["text_secondary"]}; margin-bottom:8px;'>YOU SURVIVED</div>
-                    <div style='font-size:28px; font-weight:bold; color:{COLORS["text_primary"]};'>{stats.get("turns_used","?")} turns</div>
+                    <div style='font-size:28px; font-weight:bold; color:{COLORS["text_primary"]};'>{turns_used} turns</div>
                     <div style='font-size:13px; color:{COLORS["text_secondary"]}; margin-top:4px;'>
-                        {stats.get("cells_explored","?")} cells explored &nbsp;|&nbsp;
-                        {stats.get("resources","?")} resources collected &nbsp;|&nbsp;
-                        {stats.get("decisions_made","?")} decisions recorded
+                        {explored} cells explored &nbsp;|&nbsp;
+                        {resources} resources collected &nbsp;|&nbsp;
+                        {decisions} decisions recorded
                     </div>
                 </div>
                 <div style='font-size:13px; color:{COLORS["accent_amber"]}; font-style:italic; margin-bottom:16px;'>

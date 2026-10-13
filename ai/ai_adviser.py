@@ -1,19 +1,20 @@
-"""AI adviser — public-facing wrapper around DecisionEngine."""
+"""AI adviser — public-facing wrapper around DecisionEngine and A* pathfinding."""
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import Any, Dict, List, Optional, Tuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from model.island_model import IslandModel
 
 from ai.decision_engine import DecisionEngine
+from ai.astar import astar
 
 
 class AIAdviser:
     """
-    Thin wrapper that exposes the AI suggestion system to external callers.
+    Exposes the AI suggestion system and A* pathfinding to external callers.
 
-    The adviser only uses information that the player has legitimately discovered
-    (explored cells, collected items, active objects).
+    Combines utility-based decision theory with A* graph search to provide
+    actionable, state-grounded guidance.
     """
 
     def __init__(self, model: "IslandModel"):
@@ -23,6 +24,21 @@ class AIAdviser:
     def get_hint(self) -> str:
         """Return a contextual, state-grounded suggestion."""
         return self._engine.suggest(self._model)
+
+    def get_hint_and_target(self) -> Tuple[str, Optional[Tuple[int, int]], Dict[str, Any]]:
+        """Return suggestion text along with target coordinates and metadata."""
+        return self._engine.suggest_action_and_target(self._model)
+
+    def compute_route(self, goal: Tuple[int, int]) -> Optional[List[Tuple[int, int]]]:
+        """Compute shortest path to goal using A* pathfinding."""
+        p = self._model.player
+        return astar(
+            start=(p.x, p.y),
+            goal=goal,
+            width=self._model.width,
+            height=self._model.height,
+            is_walkable=self._model.is_walkable,
+        )
 
     def evaluate(self, action: str) -> float:
         """Return the utility score for a named action string."""

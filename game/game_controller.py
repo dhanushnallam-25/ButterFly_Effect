@@ -11,6 +11,7 @@ from model.island_model import IslandModel
 from model.world_entities import ObjType, WorldObject
 from ai.astar import astar
 from ai.decision_engine import DecisionEngine
+from ai.simulation import AISimulator
 from game.game_rules import MissionStage
 
 
@@ -208,15 +209,84 @@ class GameController:
         self.advance_turn()
         return "Waited."
 
+    wait = wait_turn
+
     # ------------------------------------------------------------------ #
-    # AI Hint                                                              #
+    # AI Hint / Help                                                       #
     # ------------------------------------------------------------------ #
 
     def get_ai_hint(self) -> str:
-        """Ask the decision engine for a contextual suggestion."""
-        hint = self._decision_engine.suggest(self.model)
-        self._push_log(f"💡 AI Hint: {hint}")
-        return hint
+        """
+        Ask the AI adviser for a strategic suggestion.
+        Uses utility-function based decision making (DecisionEngine) and
+        A* pathfinding (astar.py) to compute and display optimal routes.
+        """
+        advice, target, info = self._decision_engine.suggest_action_and_target(self.model)
+        px, py = self.model.player.x, self.model.player.y
+        direction_hint = ""
+
+        if target is not None:
+            tx, ty = target
+            path = self._compute_astar(px, py, tx, ty)
+
+            # If target cell itself is blocked/non-walkable, try closest walkable neighbor
+            if path is None and not self.model.is_walkable(tx, ty):
+                best_neighbor_path = None
+                for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
+                    nx, ny = tx + dx, ty + dy
+                    if self.model.is_walkable(nx, ny):
+                        p = self._compute_astar(px, py, nx, ny)
+                        if p is not None and (best_neighbor_path is None or len(p) < len(best_neighbor_path)):
+                            best_neighbor_path = p
+                path = best_neighbor_path
+
+            if path and len(path) > 0:
+                self.model.astar_path = path
+                step_count = len(path)
+                next_step = path[0]
+                dx = next_step[0] - px
+                dy = next_step[1] - py
+                dir_symbol = {
+                    (0, 1): "⬆️ Up",
+                    (0, -1): "⬇️ Down",
+                    (1, 0): "➡️ Right",
+                    (-1, 0): "⬅️ Left",
+                }.get((dx, dy), f"({dx},{dy})")
+                direction_hint = f" | [A* Route: {step_count} step{'s' if step_count != 1 else ''} → Move {dir_symbol}] (Route marked on map)"
+            elif (px, py) == (tx, ty):
+                self.model.astar_path = []
+                direction_hint = " (Target reached!)"
+            else:
+                self.model.astar_path = []
+                direction_hint = f" | [A*: No walkable path found to ({tx},{ty})]"
+        else:
+            self.model.astar_path = []
+
+        full_hint = f"{advice}{direction_hint}"
+        self._push_log(f"💡 AI Hint: {full_hint}")
+        return full_hint
+
+    get_hint = get_ai_hint
+
+    # ------------------------------------------------------------------ #
+    # AI Autonomous Simulation (A*)                                       #
+    # ------------------------------------------------------------------ #
+
+    def step_simulation(self) -> Dict[str, Any]:
+        """
+        Execute one autonomous simulation step using A* pathfinding and
+        heuristic decision theory.
+        """
+        if not self._can_act():
+            return {"action": "ended", "state": self.model.state}
+        result = AISimulator.step(self)
+        return result
+
+    def simulate_to_end(self, max_steps: int = 200) -> Dict[str, Any]:
+        """
+        Run the simulation to completion (victory or defeat) using A* navigation.
+        """
+        return AISimulator.run_to_end(self, max_steps=max_steps)
 
     # ------------------------------------------------------------------ #
     # Pause / resume                                                        #

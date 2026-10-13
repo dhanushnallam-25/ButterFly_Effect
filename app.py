@@ -29,12 +29,46 @@ layout_id     = solara.reactive("jungle_shore")
 controller    = solara.reactive(None)          # GameController instance
 hint_text     = solara.reactive("")
 ai_hint_visible = solara.reactive(False)
+is_simulating = solara.reactive(False)         # A* autonomous simulation active
 tick          = solara.reactive(0)             # incremented to force re-render
 key_input     = solara.reactive("")            # keyboard/click action channel
 
 
 def _refresh():
     tick.set(tick.value + 1)
+
+
+import threading
+import time
+
+def run_simulation_loop():
+    def _worker():
+        while is_simulating.value:
+            gc = controller.value
+            if gc is None or gc.model.state != "playing":
+                is_simulating.set(False)
+                _refresh()
+                break
+            gc.step_simulation()
+            _refresh()
+            time.sleep(0.18)
+    threading.Thread(target=_worker, daemon=True).start()
+
+def toggle_simulation():
+    if is_simulating.value:
+        is_simulating.set(False)
+        _refresh()
+    else:
+        if controller.value and controller.value.model.state == "playing":
+            is_simulating.set(True)
+            _refresh()
+            run_simulation_loop()
+
+def handle_simulate_step():
+    if controller.value and controller.value.model.state == "playing":
+        controller.value.step_simulation()
+        _refresh()
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -90,7 +124,7 @@ KEYBOARD_RAW_JS = """
             }
 
             if (k === 'h' || c === 'KeyH') {
-                var hb = document.querySelector('.btn-action-hint');
+                var hb = document.querySelector('.btn-action-help') || document.querySelector('.btn-action-hint');
                 if (hb) { e.preventDefault(); hb.click(); }
             } else if (k === 'p' || c === 'KeyP') {
                 var pb = document.querySelector('.btn-action-pause');
@@ -110,6 +144,9 @@ KEYBOARD_RAW_JS = """
             } else if (k === 'e' || c === 'KeyE') {
                 var ib = document.querySelector('.btn-interact-first');
                 if (ib) { e.preventDefault(); ib.click(); }
+            } else if (k === 'x' || c === 'KeyX') {
+                var sb = document.querySelector('.btn-action-simulate');
+                if (sb) { e.preventDefault(); sb.click(); }
             }
         };
 
@@ -154,6 +191,7 @@ KEYBOARD_INJECT_HTML = (
 @solara.component
 def MenuScreen():
     def start_game():
+        is_simulating.set(False)
         gc = GameController(
             layout_id=layout_id.value,
             difficulty=difficulty.value,
@@ -161,6 +199,19 @@ def MenuScreen():
         )
         controller.set(gc)
         screen.set("game")
+
+    def start_game_simulation():
+        is_simulating.set(False)
+        gc = GameController(
+            layout_id=layout_id.value,
+            difficulty=difficulty.value,
+            seed=42,
+        )
+        controller.set(gc)
+        screen.set("game")
+        is_simulating.set(True)
+        _refresh()
+        run_simulation_loop()
 
     def show_instructions():
         screen.set("instructions")
@@ -236,17 +287,23 @@ def MenuScreen():
                             solara.Button(lay.name, on_click=lambda l=lid: layout_id.set(l), style=style)
 
                 # CTA buttons
-                with solara.Row(style="gap:16px; align-items:center; margin-top:8px; margin-bottom:20px;"):
+                with solara.Row(style="gap:14px; align-items:center; margin-top:8px; margin-bottom:20px; flex-wrap:wrap;"):
                     solara.Button(
                         "🚀 Start Game (Press Enter)",
                         on_click=start_game,
                         classes=["btn-start-game"],
-                        style=f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #c084fc; box-shadow:0 0 25px rgba(168,85,247,0.5); border-radius:12px; color:#fff; padding:18px 40px; font-size:18px; font-weight:700; cursor:pointer; letter-spacing:1px; min-height:60px;",
+                        style=f"background:linear-gradient(135deg,#7c3aed,#a855f7); border:2px solid #c084fc; box-shadow:0 0 25px rgba(168,85,247,0.5); border-radius:12px; color:#fff; padding:18px 36px; font-size:17px; font-weight:700; cursor:pointer; letter-spacing:1px; min-height:60px;",
+                    )
+                    solara.Button(
+                        "🤖 A* Auto-Simulation",
+                        on_click=start_game_simulation,
+                        classes=["btn-start-simulation"],
+                        style=f"background:linear-gradient(135deg,#0284c7,#06b6d4); border:2px solid #38bdf8; box-shadow:0 0 25px rgba(6,182,212,0.45); border-radius:12px; color:#fff; padding:18px 28px; font-size:16px; font-weight:700; cursor:pointer; min-height:60px;",
                     )
                     solara.Button(
                         "📖 Instructions",
                         on_click=show_instructions,
-                        style=f"background:rgba(19,24,38,0.85); border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:{COLORS['text_primary']}; padding:18px 28px; font-size:16px; font-weight:600; cursor:pointer; min-height:60px; backdrop-filter:blur(10px);",
+                        style=f"background:rgba(19,24,38,0.85); border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:{COLORS['text_primary']}; padding:18px 24px; font-size:15px; font-weight:600; cursor:pointer; min-height:60px; backdrop-filter:blur(10px);",
                     )
 
             # ── Right Column: 3D Glitch Butterfly (about_us.webp) ──
@@ -291,8 +348,9 @@ def InstructionsScreen():
                 <h3 style='color:{COLORS["accent_green"]}; margin-bottom:8px;'>⌨️ Controls</h3>
                 <table style='color:{COLORS["text_secondary"]}; border-collapse:collapse; width:100%; margin-bottom:16px;'>
                     <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>WASD / Arrow Keys</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Move character</td></tr>
-                    <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>H</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Request AI Hint</td></tr>
-                    <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>P / Space</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Pause / Resume</td></tr>
+                    <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>H</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Request AI Help (A* & Decision Engine)</td></tr>
+                    <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Space</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Wait turn</td></tr>
+                    <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>P</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Pause / Resume</td></tr>
                     <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Direction Pad buttons</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>On-screen movement</td></tr>
                     <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Click nearby object</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Interact with it</td></tr>
                     <tr><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Click grid cell</td><td style='padding:4px 12px; border:1px solid {COLORS["border"]};'>Move or find path</td></tr>
@@ -377,13 +435,14 @@ def GameScreen():
         _refresh()
 
     def handle_wait():
-        gc.wait()
+        gc.wait_turn()
         _refresh()
 
     def handle_hint():
-        h = gc.get_hint()
+        h = gc.get_ai_hint()
         hint_text.set(h)
         ai_hint_visible.set(True)
+        _refresh()
 
     def handle_path(target: Tuple[int, int]):
         gc.suggest_route(target)
@@ -394,6 +453,7 @@ def GameScreen():
         _refresh()
 
     def handle_restart():
+        is_simulating.set(False)
         start_game = GameController(
             layout_id=layout_id.value,
             difficulty=difficulty.value,
@@ -404,6 +464,7 @@ def GameScreen():
         _refresh()
 
     def goto_menu():
+        is_simulating.set(False)
         screen.set("menu")
 
     # ── Data extraction ───────────────────────────────────────────────────
@@ -451,6 +512,23 @@ def GameScreen():
             )
             if model.storm_active:
                 solara.HTML(tag="span", style=f"color:{COLORS['accent_red']}; font-size:13px; font-weight:600;", unsafe_innerHTML="🌩️ STORM")
+
+            if is_simulating.value:
+                solara.HTML(tag="span", style=f"color:{COLORS['accent_cyan']}; font-weight:700; font-size:12px; font-family:'Kode Mono',sans-serif; text-shadow:0 0 10px rgba(34,211,238,0.7);", unsafe_innerHTML="🤖 SIMULATING (A*)")
+
+            sim_header_label = "⏹️ Stop Sim" if is_simulating.value else "⚡ Simulate (A*)"
+            sim_header_style = (
+                f"background:linear-gradient(135deg,#ef4444,#dc2626); border:1px solid #f87171; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 12px rgba(239,68,68,0.6);"
+                if is_simulating.value else
+                f"background:linear-gradient(135deg,#7c3aed,#22d3ee); border:1px solid #38bdf8; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 10px rgba(124,58,237,0.4);"
+            )
+            solara.Button(
+                sim_header_label,
+                on_click=toggle_simulation,
+                id="btn-simulate-header",
+                classes=["btn-action-simulate"],
+                style=sim_header_style,
+            )
 
             paused_label = "▶ Resume" if state == "paused" else "⏸ Pause"
             solara.Button(
@@ -554,6 +632,9 @@ def GameScreen():
                 on_hint=handle_hint,
                 on_path=handle_path,
                 beacon_pos=beacon_pos,
+                on_simulate_step=handle_simulate_step,
+                on_simulate_toggle=toggle_simulation,
+                is_simulating=is_simulating.value,
             )
 
             EventLog(log_entries=event_log)

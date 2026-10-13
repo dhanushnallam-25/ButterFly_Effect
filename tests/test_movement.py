@@ -203,3 +203,39 @@ def test_restart_clears_event_log(gc):
     gc.restart()
     # After restart, log starts fresh with just the new game message
     assert len(gc.get_event_log()) <= 2
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Wait Turn & AI Hint (A* + Utility Decision Engine)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_wait_turn_advances_turn(gc):
+    initial_turn = gc.model.turn
+    result = gc.wait_turn()
+    assert result == "Waited."
+    assert gc.model.turn == initial_turn + 1
+    assert "Waited one turn." in gc.get_event_log()[-1]
+
+
+def test_wait_alias(gc):
+    initial_turn = gc.model.turn
+    result = gc.wait()
+    assert result == "Waited."
+    assert gc.model.turn == initial_turn + 1
+
+
+def test_ai_hint_uses_decision_engine_and_astar(gc):
+    hint = gc.get_ai_hint()
+    assert isinstance(hint, str)
+    assert len(hint) > 0
+    # A* route should be calculated and stored on model
+    assert len(gc.model.astar_path) > 0
+    assert "A* Route" in hint
+    # Event log contains the AI suggestion
+    assert any("AI Hint" in entry for entry in gc.get_event_log())
+
+
+def test_get_hint_alias(gc):
+    hint = gc.get_hint()
+    assert isinstance(hint, str)
+    assert len(hint) > 0
