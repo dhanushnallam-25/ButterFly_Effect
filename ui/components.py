@@ -9,7 +9,7 @@ from model.world_entities import (
     ObjType, Terrain, OBJECT_SYMBOL, TERRAIN_SYMBOL,
     WALKABLE_TERRAIN
 )
-from ui.styles import TERRAIN_BG, OBJECT_GLOW, COLORS, get_butterfly_logo_data_uri
+from ui.styles import TERRAIN_BG, TERRAIN_STYLE, OBJECT_GLOW, COLORS, get_butterfly_logo_data_uri
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -331,7 +331,7 @@ def IslandGrid(
     turn: int = 0,
     tick_val: int = 0,
     on_cell_click: Callable[[int, int], None] = None,
-    cell_size: int = 34,
+    cell_size: int = 38,
 ):
     width  = model.width
     height = model.height
@@ -371,30 +371,38 @@ def IslandGrid(
             cx, cy = col_x, row_y
             content = _cell_content(cx, cy)
             terrain = model.get_terrain(cx, cy)
-            bg = TERRAIN_BG.get(terrain, "#1a2e0e")
+            
+            t_info = TERRAIN_STYLE.get(terrain, TERRAIN_STYLE.get("grass", {}))
+            bg = t_info.get("bg", TERRAIN_BG.get(terrain, "#103f24"))
+            border_cell = t_info.get("border", f"1px solid {COLORS['grid_line']}")
+            font_color = t_info.get("color", COLORS['text_primary'])
+            shadow_cell = t_info.get("shadow", "none")
 
             is_player   = (cx == px and cy == py)
             is_hazard   = (cx, cy) in hazard_set
             is_path     = (cx, cy) in astar_set
             is_explored = model.is_explored(cx, cy)
 
+            is_entity = (content not in ("·", "≈", "♣", "▲", "░", "~", "─", "█"))
+            font_sz = (cell_size - 16) if not is_entity else (cell_size - 14)
+
             cell_style = (
                 f"min-width:{cell_size}px; max-width:{cell_size}px; width:{cell_size}px; "
-                f"height:{cell_size}px; border-radius:3px; padding:0; margin:0; "
-                f"font-size:{cell_size - 14}px; background:{bg}; "
-                f"border:1px solid {COLORS['grid_line']}; "
+                f"height:{cell_size}px; border-radius:4px; padding:0; margin:0; "
+                f"font-size:{font_sz}px; color:{font_color}; background:{bg}; "
+                f"border:{border_cell}; box-shadow:{shadow_cell}; "
                 f"display:inline-flex; align-items:center; justify-content:center; "
                 f"box-sizing:border-box; cursor:pointer; user-select:none; "
-                f"transition:transform 0.1s;"
+                f"transition:transform 0.12s ease, filter 0.12s ease;"
             )
             if not is_explored:
-                cell_style += "filter:brightness(0.25) saturate(0.4);"
+                cell_style += "filter:brightness(0.32) saturate(0.5); opacity:0.88;"
             if is_hazard:
-                cell_style += f"box-shadow:inset 0 0 8px {COLORS['hazard_color']}; border-color:{COLORS['hazard_color']}55;"
+                cell_style += f"box-shadow:inset 0 0 10px {COLORS['hazard_color']}, 0 0 8px rgba(239,68,68,0.5); border:1.5px solid {COLORS['hazard_color']};"
             if is_path:
-                cell_style += f"border:2px solid {COLORS['path_color']}; box-shadow:inset 0 0 5px {COLORS['path_color']}44;"
+                cell_style += f"border:2px solid {COLORS['path_color']}; box-shadow:0 0 8px rgba(192,132,252,0.6), inset 0 0 6px {COLORS['path_color']}55; z-index:5;"
             if is_player:
-                cell_style += f"box-shadow:0 0 14px {COLORS['player_color']}, 0 0 5px {COLORS['player_color']}; border-color:{COLORS['player_color']}; font-weight:bold; transform:scale(1.12); z-index:5;"
+                cell_style += f"box-shadow:0 0 16px {COLORS['player_color']}, 0 0 6px {COLORS['player_color']}; border:2px solid {COLORS['player_color']}; font-weight:bold; transform:scale(1.15); z-index:15;"
 
             cell_cls = "grid-cell grid-cell-player" if is_player else "grid-cell"
             cells_html.append(
@@ -403,16 +411,24 @@ def IslandGrid(
                 f'style="{cell_style}">{content}</div>'
             )
 
-    grid_bg = COLORS['grid_line']
-    border_c = COLORS['border']
     grid_inner_html = (
         f'<div style="display:grid; grid-template-columns:repeat({width},{cell_size}px); '
-        f'grid-template-rows:repeat({height},{cell_size}px); gap:1px; background:{grid_bg}; '
-        f'border-radius:8px; overflow:hidden; border:2px solid {border_c};">'
+        f'grid-template-rows:repeat({height},{cell_size}px); gap:1px; background:rgba(255,255,255,0.06); '
+        f'border-radius:10px; overflow:hidden; border:2px solid {COLORS["border"]}; box-shadow:0 12px 36px rgba(0,0,0,0.65), 0 0 20px rgba(124,58,237,0.15);">'
         + "".join(cells_html) + "</div>"
+        f'<div style="display:flex; justify-content:center; gap:12px; margin-top:8px; font-size:11px; font-family:\'Kode Mono\',sans-serif; color:rgba(255,255,255,0.7); flex-wrap:wrap;">'
+        f'<span><span style="color:#38bdf8; font-weight:700;">≈</span> Water</span>'
+        f'<span><span style="color:#34d399; font-weight:700;">·</span> Grass</span>'
+        f'<span><span style="color:#10b981; font-weight:700;">♣</span> Forest</span>'
+        f'<span><span style="color:#fbbf24; font-weight:700;">░</span> Sand</span>'
+        f'<span><span style="color:#c084fc; font-weight:700;">▲</span> Mountain</span>'
+        f'<span><span style="color:#94a3b8; font-weight:700;">█</span> Cliff</span>'
+        f'<span><span style="color:#f59e0b; font-weight:700;">~</span> Mud</span>'
+        f'<span><span style="color:#e9d5ff; font-weight:700;">─</span> Path</span>'
+        f'</div>'
     )
 
-    with solara.Div(style=f"overflow:auto; padding:4px; background:{COLORS['bg_secondary']}; border-radius:12px;"):
+    with solara.Div(style=f"overflow:auto; padding:6px; background:{COLORS['bg_secondary']}; border-radius:14px; border:1px solid {COLORS['border']};"):
         solara.HTML(
             tag="div",
             unsafe_innerHTML=grid_inner_html,

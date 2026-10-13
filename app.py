@@ -653,7 +653,7 @@ def GameScreen():
                 turn=model.turn,
                 tick_val=tick.value,
                 on_cell_click=handle_cell_click,
-                cell_size=34,
+                cell_size=38,
             )
 
         # ── Right panel ───────────────────────────────────────────────────

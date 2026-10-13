@@ -469,15 +469,66 @@ html, body, .v-application, .theme--light.v-application, .theme--dark.v-applicat
 # Terrain & Object Colors
 # ─────────────────────────────────────────────────────────────────────────────
 
+TERRAIN_STYLE: dict = {
+    "grass": {
+        "bg":     "linear-gradient(145deg, #0d2e1c 0%, #134e2c 60%, #0d3820 100%)",
+        "border": "1px solid rgba(16, 185, 129, 0.25)",
+        "color":  "#34d399",
+        "shadow": "inset 0 0 6px rgba(16, 185, 129, 0.15)",
+    },
+    "water": {
+        "bg":     "linear-gradient(145deg, #07223d 0%, #0c3e66 60%, #082946 100%)",
+        "border": "1px solid rgba(34, 211, 238, 0.28)",
+        "color":  "#38bdf8",
+        "shadow": "inset 0 0 8px rgba(34, 211, 238, 0.22)",
+    },
+    "forest": {
+        "bg":     "linear-gradient(145deg, #052415 0%, #083c22 60%, #062b18 100%)",
+        "border": "1px solid rgba(5, 150, 105, 0.35)",
+        "color":  "#10b981",
+        "shadow": "inset 0 0 8px rgba(6, 78, 59, 0.35)",
+    },
+    "mountain": {
+        "bg":     "linear-gradient(145deg, #1f1b30 0%, #30294e 60%, #221d37 100%)",
+        "border": "1px solid rgba(168, 85, 247, 0.35)",
+        "color":  "#c084fc",
+        "shadow": "0 0 5px rgba(168, 85, 247, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.12)",
+    },
+    "sand": {
+        "bg":     "linear-gradient(145deg, #30200d 0%, #4e3515 60%, #38250f 100%)",
+        "border": "1px solid rgba(245, 158, 11, 0.28)",
+        "color":  "#fbbf24",
+        "shadow": "inset 0 0 6px rgba(245, 158, 11, 0.16)",
+    },
+    "mud": {
+        "bg":     "linear-gradient(145deg, #271e11 0%, #3f2f1a 60%, #2b1f10 100%)",
+        "border": "1px solid rgba(217, 119, 6, 0.28)",
+        "color":  "#f59e0b",
+        "shadow": "inset 0 0 8px rgba(180, 83, 9, 0.3)",
+    },
+    "path": {
+        "bg":     "linear-gradient(145deg, #1d1730 0%, #2f2350 60%, #201938 100%)",
+        "border": "1px solid rgba(192, 132, 252, 0.38)",
+        "color":  "#e9d5ff",
+        "shadow": "0 0 6px rgba(168, 85, 247, 0.22)",
+    },
+    "cliff": {
+        "bg":     "linear-gradient(145deg, #181922 0%, #282c3b 60%, #1b1c26 100%)",
+        "border": "1px solid rgba(148, 163, 184, 0.3)",
+        "color":  "#94a3b8",
+        "shadow": "inset 0 0 8px rgba(0, 0, 0, 0.6)",
+    },
+}
+
 TERRAIN_BG: dict = {
-    "grass":    "#112411",
-    "water":    "#091a32",
-    "forest":   "#0a1908",
-    "mountain": "#222026",
-    "sand":     "#262117",
-    "mud":      "#1c1710",
-    "path":     "#211b13",
-    "cliff":    "#131215",
+    "grass":    "#103f24",
+    "water":    "#0a3558",
+    "forest":   "#072f1b",
+    "mountain": "#2a2444",
+    "sand":     "#442e13",
+    "mud":      "#352613",
+    "path":     "#292042",
+    "cliff":    "#21232e",
 }
 
 OBJECT_GLOW: dict = {
