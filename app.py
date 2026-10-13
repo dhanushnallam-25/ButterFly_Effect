@@ -41,33 +41,65 @@ def _refresh():
 import threading
 import time
 
-def run_simulation_loop():
-    def _worker():
-        while is_simulating.value:
-            gc = controller.value
-            if gc is None or gc.model.state != "playing":
-                is_simulating.set(False)
-                _refresh()
-                break
-            gc.step_simulation()
-            _refresh()
-            time.sleep(0.18)
-    threading.Thread(target=_worker, daemon=True).start()
+_sim_stop_event = threading.Event()
+_sim_thread_lock = threading.Lock()
+_sim_active = False
+
+def stop_simulation():
+    """Immediately and reliably stops any active simulation loop."""
+    _sim_stop_event.set()
+    is_simulating.set(False)
+    _refresh()
+
+def start_simulation():
+    """Starts autonomous A* simulation loop if a game is currently active."""
+    if controller.value and controller.value.model.state == "playing":
+        _sim_stop_event.clear()
+        is_simulating.set(True)
+        _refresh()
+        run_simulation_loop()
 
 def toggle_simulation():
     if is_simulating.value:
-        is_simulating.set(False)
-        _refresh()
+        stop_simulation()
     else:
-        if controller.value and controller.value.model.state == "playing":
-            is_simulating.set(True)
+        start_simulation()
+
+def run_simulation_loop():
+    global _sim_active
+    with _sim_thread_lock:
+        if _sim_active:
+            return  # Prevent multiple concurrent worker threads
+        _sim_active = True
+        _sim_stop_event.clear()
+
+    def _worker():
+        global _sim_active
+        try:
+            while not _sim_stop_event.is_set() and is_simulating.value:
+                gc = controller.value
+                if gc is None or gc.model.state != "playing":
+                    break
+                gc.step_simulation()
+                _refresh()
+                # Fast interruptible wait: immediately exits on stop_simulation()
+                if _sim_stop_event.wait(timeout=0.35):
+                    break
+        finally:
+            with _sim_thread_lock:
+                _sim_active = False
+            is_simulating.set(False)
             _refresh()
-            run_simulation_loop()
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 def handle_simulate_step():
+    if is_simulating.value:
+        stop_simulation()
     if controller.value and controller.value.model.state == "playing":
         controller.value.step_simulation()
         _refresh()
+
 
 
 
@@ -191,7 +223,7 @@ KEYBOARD_INJECT_HTML = (
 @solara.component
 def MenuScreen():
     def start_game():
-        is_simulating.set(False)
+        stop_simulation()
         gc = GameController(
             layout_id=layout_id.value,
             difficulty=difficulty.value,
@@ -201,7 +233,7 @@ def MenuScreen():
         screen.set("game")
 
     def start_game_simulation():
-        is_simulating.set(False)
+        stop_simulation()
         gc = GameController(
             layout_id=layout_id.value,
             difficulty=difficulty.value,
@@ -209,9 +241,7 @@ def MenuScreen():
         )
         controller.set(gc)
         screen.set("game")
-        is_simulating.set(True)
-        _refresh()
-        run_simulation_loop()
+        start_simulation()
 
     def show_instructions():
         screen.set("instructions")
@@ -407,10 +437,12 @@ def GameScreen():
     # ── Dispatch actions ──────────────────────────────────────────────────
 
     def handle_move(direction: str):
+        stop_simulation()
         gc.move(direction)
         _refresh()
 
     def handle_cell_click(x: int, y: int):
+        stop_simulation()
         px, py = model.player.x, model.player.y
         if abs(x - px) + abs(y - py) <= 1:
             gc.move_to_cell(x, y)
@@ -419,22 +451,27 @@ def GameScreen():
         _refresh()
 
     def handle_interact(obj_id: str):
+        stop_simulation()
         gc.interact(obj_id)
         _refresh()
 
     def handle_eat():
+        stop_simulation()
         gc.eat()
         _refresh()
 
     def handle_drink():
+        stop_simulation()
         gc.drink()
         _refresh()
 
     def handle_medicine():
+        stop_simulation()
         gc.apply_medicine()
         _refresh()
 
     def handle_wait():
+        stop_simulation()
         gc.wait_turn()
         _refresh()
 
@@ -449,11 +486,12 @@ def GameScreen():
         _refresh()
 
     def handle_pause():
+        stop_simulation()
         gc.toggle_pause()
         _refresh()
 
     def handle_restart():
-        is_simulating.set(False)
+        stop_simulation()
         start_game = GameController(
             layout_id=layout_id.value,
             difficulty=difficulty.value,
@@ -464,7 +502,7 @@ def GameScreen():
         _refresh()
 
     def goto_menu():
-        is_simulating.set(False)
+        stop_simulation()
         screen.set("menu")
 
     # ── Data extraction ───────────────────────────────────────────────────
@@ -516,19 +554,22 @@ def GameScreen():
             if is_simulating.value:
                 solara.HTML(tag="span", style=f"color:{COLORS['accent_cyan']}; font-weight:700; font-size:12px; font-family:'Kode Mono',sans-serif; text-shadow:0 0 10px rgba(34,211,238,0.7);", unsafe_innerHTML="🤖 SIMULATING (A*)")
 
-            sim_header_label = "⏹️ Stop Sim" if is_simulating.value else "⚡ Simulate (A*)"
-            sim_header_style = (
-                f"background:linear-gradient(135deg,#ef4444,#dc2626); border:1px solid #f87171; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 12px rgba(239,68,68,0.6);"
-                if is_simulating.value else
-                f"background:linear-gradient(135deg,#7c3aed,#22d3ee); border:1px solid #38bdf8; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 10px rgba(124,58,237,0.4);"
-            )
-            solara.Button(
-                sim_header_label,
-                on_click=toggle_simulation,
-                id="btn-simulate-header",
-                classes=["btn-action-simulate"],
-                style=sim_header_style,
-            )
+            if is_simulating.value:
+                solara.Button(
+                    "⏹️ Stop Sim",
+                    on_click=stop_simulation,
+                    id="btn-simulate-header",
+                    classes=["btn-action-simulate", "btn-action-stop-sim"],
+                    style="background:linear-gradient(135deg,#ef4444,#dc2626); border:1px solid #f87171; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 12px rgba(239,68,68,0.6);",
+                )
+            else:
+                solara.Button(
+                    "⚡ Simulate (A*)",
+                    on_click=start_simulation,
+                    id="btn-simulate-header",
+                    classes=["btn-action-simulate", "btn-action-start-sim"],
+                    style="background:linear-gradient(135deg,#7c3aed,#22d3ee); border:1px solid #38bdf8; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 10px rgba(124,58,237,0.4);",
+                )
 
             paused_label = "▶ Resume" if state == "paused" else "⏸ Pause"
             solara.Button(
@@ -634,6 +675,8 @@ def GameScreen():
                 beacon_pos=beacon_pos,
                 on_simulate_step=handle_simulate_step,
                 on_simulate_toggle=toggle_simulation,
+                on_simulate_start=start_simulation,
+                on_simulate_stop=stop_simulation,
                 is_simulating=is_simulating.value,
             )
 

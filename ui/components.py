@@ -207,6 +207,8 @@ def InteractionPanel(
     beacon_pos: Optional[Tuple[int, int]] = None,
     on_simulate_step: Optional[Callable] = None,
     on_simulate_toggle: Optional[Callable] = None,
+    on_simulate_start: Optional[Callable] = None,
+    on_simulate_stop: Optional[Callable] = None,
     is_simulating: bool = False,
 ):
     btn_sm = f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:6px; color:{COLORS['text_primary']}; padding:5px 10px; font-size:12px; cursor:pointer; margin:2px;"
@@ -236,16 +238,34 @@ def InteractionPanel(
         solara.HTML(tag="hr", style=f"border:0; border-top:1px solid {COLORS['border']}; margin:8px 0 6px 0;")
         solara.Text("⚡ A* SIMULATION", style=f"font-weight:700; font-size:11px; letter-spacing:1.5px; color:{COLORS['accent_amber']}; margin-bottom:6px;")
 
-        sim_btn_label = "⏹️ Stop Simulation" if is_simulating else "🤖 Auto-Run (A*)"
-        sim_btn_style = (
-            f"background:linear-gradient(135deg,rgba(239,68,68,0.85),rgba(220,38,38,0.9)); border:1px solid #ef4444; border-radius:6px; color:#fff; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; width:100%; box-shadow:0 0 12px rgba(239,68,68,0.5); margin-bottom:4px;"
-            if is_simulating else
-            f"background:linear-gradient(135deg,#7c3aed,#22d3ee); border:1px solid #38bdf8; border-radius:6px; color:#fff; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; width:100%; box-shadow:0 0 14px rgba(124,58,237,0.4); margin-bottom:4px;"
-        )
-        if on_simulate_toggle:
-            solara.Button(sim_btn_label, on_click=on_simulate_toggle, style=sim_btn_style, classes=["btn-action-simulate"])
+        if is_simulating:
+            def handle_click_stop():
+                if on_simulate_stop:
+                    on_simulate_stop()
+                elif on_simulate_toggle:
+                    on_simulate_toggle()
 
-        if on_simulate_step:
+            solara.Button(
+                "⏹️ Stop Simulation",
+                on_click=handle_click_stop,
+                style=f"background:linear-gradient(135deg,#ef4444,#dc2626); border:2px solid #f87171; border-radius:6px; color:#fff; padding:8px 10px; font-size:13px; font-weight:700; cursor:pointer; width:100%; box-shadow:0 0 16px rgba(239,68,68,0.7); margin-bottom:4px;",
+                classes=["btn-action-simulate", "btn-action-stop-sim"],
+            )
+        else:
+            def handle_click_start():
+                if on_simulate_start:
+                    on_simulate_start()
+                elif on_simulate_toggle:
+                    on_simulate_toggle()
+
+            solara.Button(
+                "🤖 Auto-Run (A*)",
+                on_click=handle_click_start,
+                style=f"background:linear-gradient(135deg,#7c3aed,#22d3ee); border:1px solid #38bdf8; border-radius:6px; color:#fff; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; width:100%; box-shadow:0 0 14px rgba(124,58,237,0.4); margin-bottom:4px;",
+                classes=["btn-action-simulate", "btn-action-start-sim"],
+            )
+
+        if on_simulate_step and not is_simulating:
             solara.Button("⏭️ 1 Step (AI)", on_click=on_simulate_step, style=f"{btn_sm} width:100%; text-align:center; margin-bottom:4px;", classes=["btn-action-sim-step"])
 
         # Nearby interactables
