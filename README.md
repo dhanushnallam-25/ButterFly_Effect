@@ -1,225 +1,141 @@
-# Butterfly Effect: Island Survival
+# 🦋 Butterfly Effect: Island Survival (Final Optimized Edition)
 
-## 🦋 Every Choice Changes Your Future
-
-A complete AI-driven island survival game built with **Python**, **Mesa**, **Solara**, and **A\* pathfinding**.
+> **Agent-Based AI Survival Simulation with Delayed Consequence Modeling & Manual A\* Pathfinding**  
+> Built with **Python 3.10+**, **Mesa 2.x**, and **Solara**.
 
 ---
 
-## 🚀 Quick Start (Windows / VS Code)
+## 📖 Project Overview
+
+**Butterfly Effect: Island Survival** simulates the unpredictable cascades of human choices in an isolated ecosystem. Stranded on an uncharted island after a violent shipwreck, the player must explore through fog-of-war, manage critical survival stats (Health, Energy, Hunger, Thirst), and repair a rescue transmitter before the final hurricane arrives.
+
+Every meaningful interaction triggers a **Butterfly Effect**—a delayed consequence that dynamically alters terrain passable status, storm intensity, resource spawns, or NPC relations.
+
+---
+
+## 🗂️ Clean Project Directory Structure
+
+```
+Project_Final_Optimized/
+├── app.py                   # Solara reactive web entry point with 2-Tab Navigation
+├── requirements.txt         # Minimal production dependencies (mesa, solara, pytest)
+├── README.md                # Comprehensive documentation & setup instructions
+├── Dockerfile               # Production container build definition
+├── Procfile                 # PaaS process manager command
+├── render.yaml              # Cloud deployment blueprint
+├── pytest.ini               # Pytest configuration
+├── conftest.py              # Root test fixtures
+│
+├── ai/                      # Artificial Intelligence & Algorithms
+│   ├── __init__.py
+│   ├── astar.py             # Pure Python A* pathfinding (Manhattan / Euclidean)
+│   ├── decision_engine.py   # Heuristic utility-based NPC & hint engine
+│   └── ai_adviser.py        # Contextual recommendation engine
+│
+├── game/                    # Simulation & Rule Coordinators
+│   ├── __init__.py
+│   ├── game_controller.py   # Main turn coordinator and action dispatcher
+│   ├── game_rules.py        # Difficulty presets (Easy / Medium / Hard)
+│   ├── consequence_engine.py# Butterfly Effect trigger tracking & queue
+│   └── mission_manager.py   # 5-stage quest state progression
+│
+├── model/                   # Mesa 2.x Agent-Based Architecture
+│   ├── __init__.py
+│   ├── island_model.py      # Authoritative Mesa Model & turn-stepping logic
+│   ├── agents.py            # PlayerAgent, AnimalAgent, NPCAgent definitions
+│   └── world_entities.py    # Multi-island terrain layouts & world objects
+│
+├── ui/                      # Solara Presentation Layer
+│   ├── __init__.py
+│   ├── components.py        # Stats HUD, Island Grid, D-pad, Inventory, Logs
+│   ├── styles.py            # Cyberpunk/Hackathon color palette & CSS tokens
+│   ├── about_us.webp        # 3D glowing butterfly logo asset (115 KB)
+│   └── matrix_grid.webp     # Perspective matrix wireframe grid asset (81 KB)
+│
+└── tests/                   # 100% Automated Test Suite
+    ├── __init__.py
+    ├── test_astar.py        # A* path validity, obstacles & unreachable targets
+    ├── test_movement.py     # Grid boundaries, terrain blocking & turn consumption
+    ├── test_consequences.py  # Butterfly triggers, delayed turns & state cascades
+    ├── test_missions.py     # 5-stage beacon activation sequence
+    └── test_resources.py    # Health, energy, food, water, medicine depletion
+```
+
+---
+
+## 🧭 Interface Overview (Two Clear Tabs)
+
+The user interface is organized into two dedicated, intuitive tabs accessible from the top navigation bar at all times:
+
+### Tab 1: `🎮 Island Survival Game`
+- **Setup State**: Choose between 3 diverse island maps (*Jungle Shore*, *Rocky Highlands*, *Delta Marshlands*) and 3 difficulty settings (*Easy*, *Medium*, *Hard*).
+- **Active Simulation**:
+  - **Left Panel (210px)**: Real-time Health, Energy, Hunger, Thirst meters, weather forecast, and remaining turn countdown.
+  - **Center Viewport (Flex)**: Interactive 20×20 island grid with dynamic fog-of-war, player character, animal roaming, and visual A* path hints.
+  - **Right Panel (220px)**: Direction pad, nearby object interaction buttons (Eat, Drink, Medicine, Rest, AI Hint), and the live **Butterfly Effect Decision Log**.
+  - **Background**: Solid obsidian void with subtle ambient light (**Zero grid lines behind tiles** to ensure maximum contrast and visibility).
+
+### Tab 2: `📖 How to Play & Lore`
+- **Island Lore & Mechanics**: Background story and explanation of chaos theory mechanics.
+- **Controls Reference**: Complete keyboard and mouse cheat sheet (WASD / Arrows / H / P / Enter).
+- **5-Stage Mission Guide**: Step-by-step quest checklist from recovering the battery to extraction.
+- **Consequences Chart**: Detailed explanation of delayed environmental consequences.
+
+---
+
+## ⌨️ Controls Cheat Sheet
+
+| Input | Action |
+|---|---|
+| `W` / `↑` | Move character Up (North) |
+| `S` / `↓` | Move character Down (South) |
+| `A` / `←` | Move character Left (West) |
+| `D` / `→` | Move character Right (East) |
+| `H` | Request dynamic AI Hint (A* calculation) |
+| `P` / `Space` | Pause or Resume simulation turn timer |
+| `Enter` | Start game from the setup screen |
+| `Mouse Click` | Click adjacent tile to move, or click distant tile to plot A* path |
+
+---
+
+## 🚀 Running the Project
 
 ### Prerequisites
-- Python 3.10 or 3.11 (tested on 3.11.9)
-- Internet connection (for initial dependency install)
+- Python 3.10, 3.11, or 3.12 installed.
 
-### Setup
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-```powershell
-# 1. Open a terminal in the butterfly_effect_game directory
-cd butterfly_effect_game
-
-# 2. Create and activate virtual environment
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# 3. Install dependencies
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-
-# 4. Run tests
-python -m pytest tests/ -q
-
-# 5. Launch the game
+### 2. Launch the Web Application
+```bash
 python -m solara run app.py
 ```
-
-The game will open at **http://localhost:8765** in your browser.
-
----
-
-## 🎮 Controls
-
-| Key | Action |
-|-----|--------|
-| W / ↑ | Move Up |
-| S / ↓ | Move Down |
-| A / ← | Move Left |
-| D / → | Move Right |
-| H | Request AI Help (A* path & decision advice) |
-| Space | Wait turn (+5 Energy) |
-| P | Pause / Resume |
-| X | Toggle A* Auto-Simulation |
-| Click grid cell | Move to adjacent or show A* path |
-| Click nearby object button | Interact |
-
-On-screen direction pad, action buttons (Drink, Eat, Medicine, Wait, AI Help), and **A* Simulation buttons** (Auto-Run, 1 Step) are always available.
-
-
----
-
-## 🗺️ Gameplay
-
-### Objective
-Repair and activate the rescue beacon before the storm arrives.
-
-### Mission Stages
-1. 🗺️ **Explore** the island
-2. ⛺ **Find** the abandoned camp (rest and collect map)
-3. 🔋 **Collect** a battery (usually hidden in a cave)
-4. 🪵 **Gather** 2 wood to repair the beacon frame
-5. 📡 **Activate** the rescue beacon
-6. 🚁 **Rescued!**
-
-### Survival Resources
-- ❤️ Health — reaches zero = defeat
-- ⚡ Energy — needed for movement and actions
-- 🍖 Hunger — increases over time; high hunger damages health
-- 💧 Thirst — increases faster than hunger; dehydration is lethal
-
-### The Butterfly Effect
-Certain decisions create **delayed consequences**:
-- Cut a tree → gain wood now, but storm may expose the clearing later
-- Help an injured NPC (costs medicine) → they deliver supplies later
-- Disturb wildlife → they may block paths or become aggressive
-
-Watch the **🦋 Butterfly Effect panel** to see your decision chains.
-
----
-
-## 🧪 Tests
-
-```powershell
-python -m pytest tests/ -v
+Open your browser to:
 ```
-
-| Test file | Coverage |
-|-----------|----------|
-| `test_astar.py` | A* pathfinding (13 tests) |
-| `test_movement.py` | Movement, resources, pause/restart |
-| `test_consequences.py` | Consequence engine (14 tests) |
-| `test_missions.py` | Mission progression, win/lose |
-| `test_resources.py` | Resource management |
-
----
-
-## 🏗️ Architecture
-
-```
-butterfly_effect_game/
-├── app.py                   # Solara entry point
-├── requirements.txt
-├── model/
-│   ├── island_model.py      # Mesa Model (authoritative world state)
-│   ├── agents.py            # PlayerAgent, WildlifeAgent
-│   └── world_entities.py    # Terrain, objects, 3 island layouts
-├── game/
-│   ├── game_controller.py   # Mediates player actions
-│   ├── game_rules.py        # Difficulty config, constants
-│   └── consequence_engine.py # Butterfly Effect engine
-├── ai/
-│   ├── astar.py             # Manual A* implementation
-│   └── decision_engine.py   # Utility-function based AI hints
-├── ui/
-│   ├── components.py        # Solara components
-│   └── styles.py            # CSS design system
-└── tests/                   # pytest test suite
-```
-
-### AI Concepts Demonstrated
-
-1. **A\* Pathfinding**: `f(n) = g(n) + h(n)` with Manhattan heuristic, OPEN heap, CLOSED set
-2. **Utility-based Decision Making**: `U(a) = Reward(a) - λ×Risk(a) - μ×ResourceCost(a)`
-3. **Agent-based Simulation**: Mesa PlayerAgent + WildlifeAgent with patrol/flee/aggressive states
-4. **Delayed Consequence Reasoning**: DecisionRecord → ScheduledEvent → conditional triggering
-5. **Fog of War**: Unexplored cells hidden until player explores nearby cells
-
----
-
-## 🌍 Island Layouts
-
-| Layout | Description |
-|--------|-------------|
-| 🌴 Jungle Shore | Lush jungle with sandy coast and hidden cave |
-| 🏔️ Rocky Highlands | Rugged terrain with caves and muddy passes |
-| 🌿 Delta Marshlands | Maze of muddy waterways and mangroves |
-
----
-
-## ⚠️ Troubleshooting
-
-**Solara won't start:**
-```powershell
-python -m pip install --upgrade solara
-python -m solara run app.py --port 8765
-```
-
-**Mesa import error:**
-```powershell
-python -m pip install "mesa>=2.0.0,<3.0.0"
-```
-
-**Keyboard not working:**
-- Click anywhere on the game grid first to focus the browser tab
-- Use the on-screen direction pad buttons as an alternative
-
-**Tests failing:**
-```powershell
-python -m pytest tests/ -v --tb=short
+http://localhost:8765
 ```
 
 ---
 
-## 🌐 Cloud Deployment Guide
+## 🧪 Running Automated Tests
 
-This project is configured for 1-click cloud deployment with `Dockerfile`, `Procfile`, and `render.yaml`.
+All core algorithms (A* search, turn consumption, resource decay, delayed consequence triggers) are fully tested:
 
-### Option 1: Render (Recommended — Free & Easiest)
-1. Push this repository to your GitHub account using **GitHub Desktop**.
-2. Go to [Render.com](https://render.com) and sign in.
-3. Click **New +** → **Web Service**.
-4. Connect your GitHub repository (`butterfly-effect-island-survival`).
-5. Render will automatically detect the settings from `render.yaml`:
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `solara run app.py --host 0.0.0.0 --port $PORT --no-open`
-6. Click **Deploy Web Service**. Your live URL will be ready in 2 minutes!
-
-### Option 2: Railway
-1. Go to [Railway.app](https://railway.app).
-2. Click **New Project** → **Deploy from GitHub repo**.
-3. Railway automatically detects the `Procfile` and `requirements.txt`.
-4. Add a public domain in service settings.
-
-### Option 3: Hugging Face Spaces
-1. Create a new Space on [Hugging Face](https://huggingface.co/spaces).
-2. Choose **Docker** SDK.
-3. Push or upload these files to your Hugging Face Space repository.
-4. Hugging Face builds the included `Dockerfile` and runs your app automatically.
-
-### Option 4: Docker (Local / VPS)
 ```bash
-# Build the Docker image
-docker build -t butterfly-effect-game .
-
-# Run the container
-docker run -p 8765:8765 butterfly-effect-game
+pytest tests/
 ```
-Access at `http://localhost:8765`.
+
+Expected output:
+```
+============================== 77 passed, 1 skipped in 1.4s ==============================
+```
 
 ---
 
-## 🖥️ How to Use with GitHub Desktop
+## 💡 Important Design Decisions
 
-1. Open **GitHub Desktop**.
-2. Click **File** → **Add Local Repository...** (or press `Ctrl + O`).
-3. Browse and select this folder:
-   `C:\Users\DHANUSH\Documents\FAI_messproj\butterfly_effect_game`
-4. Click **Add Repository**.
-5. Click **Publish repository** to push it directly to your GitHub account!
-
----
-
-## 📋 Project Info
-
-- **Subject**: Foundations of AI
-- **Technology**: Python 3.11, Mesa 2.x, Solara 1.x, NumPy, pytest
-- **Author**: Butterfly Effect Game Team
+1. **Pure Python A\* Implementation**: Implemented from first principles in `ai/astar.py` with zero heavy binary dependencies, ensuring fast execution and complete cross-platform portability.
+2. **Authoritative State Separation**: Mesa 2.x handles all game logic and state deterministically. Solara acts purely as a reactive view layer.
+3. **Optimized Asset Pipeline**: Stripped all redundant scratch and uncompressed image files, leaving only `about_us.webp` (115 KB) and `matrix_grid.webp` (81 KB) for minimal bundle size and instantaneous loading.

@@ -1,45 +1,33 @@
 """
-Package the game into a distributable ZIP archive.
-
-Usage:  python package.py
-Output: butterfly_effect_game.zip (in the parent directory)
+Package Project_Final_Optimized into a clean distributable ZIP archive.
 """
-import os
 import zipfile
-import sys
-
-if hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
-
-EXCLUDE_DIRS  = {".venv", "__pycache__", ".git", ".pytest_cache", "node_modules"}
-EXCLUDE_FILES = {".pyc", ".pyo"}
+from pathlib import Path
 
 def package():
-    game_dir = os.path.dirname(os.path.abspath(__file__))
-    parent   = os.path.dirname(game_dir)
-    zip_path = os.path.join(parent, "butterfly_effect_game.zip")
+    root = Path(__file__).parent.resolve()
+    zip_path = root.parent / "Project_Final_Optimized.zip"
 
-    count = 0
+    exclude_patterns = {
+        "__pycache__", ".pytest_cache", ".git", ".venv", "*.pyc", "*.tmp"
+    }
+
+    def should_exclude(p: Path) -> bool:
+        for part in p.parts:
+            if part in {"__pycache__", ".pytest_cache", ".git", ".venv"}:
+                return True
+        if p.suffix in {".pyc", ".tmp"}:
+            return True
+        return False
+
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for root, dirs, files in os.walk(game_dir):
-            # prune excluded directories in-place
-            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
-            for filename in files:
-                if any(filename.endswith(ext) for ext in EXCLUDE_FILES):
-                    continue
-                abs_path  = os.path.join(root, filename)
-                arc_name  = os.path.relpath(abs_path, parent)
-                zf.write(abs_path, arc_name)
-                count += 1
+        for file in root.rglob("*"):
+            if file.is_file() and not should_exclude(file):
+                arcname = file.relative_to(root)
+                zf.write(file, arcname)
 
-    print(f"✅ Packaged {count} files → {zip_path}")
-    return zip_path
-
+    size_mb = zip_path.stat().st_size / (1024 * 1024)
+    print(f"[OK] Packaged Project_Final_Optimized into: {zip_path} ({size_mb:.2f} MB)")
 
 if __name__ == "__main__":
-    path = package()
-    size_mb = os.path.getsize(path) / 1024 / 1024
-    print(f"   Archive size: {size_mb:.2f} MB")
+    package()

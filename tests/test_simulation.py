@@ -21,13 +21,11 @@ def test_simulation_single_step():
 
 def test_simulation_astar_path_generated():
     gc = GameController(layout_id="jungle_shore", difficulty="easy", seed=42)
-    # Step simulation until a movement occurs
     for _ in range(10):
         if gc.model.state != "playing":
             break
         res = gc.step_simulation()
         if res.get("action") == "move":
-            # An A* path must have been computed
             assert gc.model.astar_path is not None
             break
 

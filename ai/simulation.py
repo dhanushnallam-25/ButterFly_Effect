@@ -133,7 +133,6 @@ class AISimulator:
         target: Optional[Tuple[int, int]] = None
 
         if ready_to_win:
-            # Straight sprint to radio beacon
             target = model.layout.radio_beacon_pos
         else:
             if player.energy < 15:
