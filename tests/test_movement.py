@@ -239,3 +239,90 @@ def test_get_hint_alias(gc):
     hint = gc.get_hint()
     assert isinstance(hint, str)
     assert len(hint) > 0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Survival depletion & Player death mechanics (Health, Energy, Hunger, Thirst)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_player_dies_when_water_finished(gc):
+    p = gc.model.player
+    p.thirst = 10
+    p.check_survival()
+    assert not p.is_alive()
+    assert p.health == 0
+    assert gc.model.state == "defeat"
+    assert "dehydration" in gc.model.defeat_reason.lower() or "water" in gc.model.defeat_reason.lower()
+    # Moving must be blocked
+    initial_pos = (p.x, p.y)
+    moved = gc.move("right")
+    assert moved is False
+    assert (p.x, p.y) == initial_pos
+
+
+def test_player_dies_when_food_finished(gc):
+    p = gc.model.player
+    p.hunger = 10
+    p.check_survival()
+    assert not p.is_alive()
+    assert p.health == 0
+    assert gc.model.state == "defeat"
+    assert "starvation" in gc.model.defeat_reason.lower() or "food" in gc.model.defeat_reason.lower()
+    initial_pos = (p.x, p.y)
+    moved = gc.move("down")
+    assert moved is False
+    assert (p.x, p.y) == initial_pos
+
+
+def test_player_dies_when_energy_finished(gc):
+    p = gc.model.player
+    p.energy = 0
+    p.check_survival()
+    assert not p.is_alive()
+    assert p.health == 0
+    assert gc.model.state == "defeat"
+    assert "exhaustion" in gc.model.defeat_reason.lower() or "energy" in gc.model.defeat_reason.lower()
+    moved = gc.move("left")
+    assert moved is False
+
+
+def test_player_dies_when_health_finished(gc):
+    p = gc.model.player
+    p.health = 0
+    p.check_survival()
+    assert not p.is_alive()
+    assert gc.model.state == "defeat"
+    assert "health" in gc.model.defeat_reason.lower() or "injuries" in gc.model.defeat_reason.lower()
+    moved = gc.move("right")
+    assert moved is False
+
+
+def test_drink_before_thirst_done_prevents_death(gc):
+    p = gc.model.player
+    p.add_item(Item.WATER, 1)
+    p.thirst = 8
+    p.drink()
+    assert p.thirst == 3
+    assert p.is_alive()
+    assert gc.model.state == "playing"
+
+
+def test_eat_before_hunger_done_prevents_death(gc):
+    p = gc.model.player
+    p.add_item(Item.FOOD, 1)
+    p.hunger = 8
+    p.eat()
+    assert p.hunger == 4
+    assert p.is_alive()
+    assert gc.model.state == "playing"
+
+
+def test_player_cannot_move_after_death(gc):
+    p = gc.model.player
+    p.health = 0
+    assert not p.is_alive()
+    assert p.try_move(1, 0) is False
+    assert gc.move("right") is False
+    assert gc.move_to_cell(p.x + 1, p.y) is False
+    assert gc.model.state == "defeat"
+

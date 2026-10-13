@@ -69,19 +69,26 @@ class PlayerAgent(Agent):
         self.messages: List[str] = []
 
     # ---------------------------------------------------------------------- #
+    # ---------------------------------------------------------------------- #
     # Mesa step — called once per game turn                                   #
     # ---------------------------------------------------------------------- #
 
     def step(self):
         """Passive per-turn effects: hunger, thirst, low-energy damage."""
+        if self.health <= 0:
+            return
+
         self._turn_since_hunger += 1
         self._turn_since_thirst += 1
 
         if self._turn_since_hunger >= self.cfg.hunger_interval:
             self._turn_since_hunger = 0
             self.hunger = min(10, self.hunger + 1)
-            if self.hunger >= 7:
-                dmg = 5 if self.hunger >= 10 else 2
+            if self.hunger >= 10:
+                self.health = 0
+                self.messages.append("💀 Food finished! Starvation reached 10/10. You died.")
+            elif self.hunger >= 7:
+                dmg = 2
                 self.health = max(0, self.health - dmg)
                 self.messages.append(f"⚠️ Starvation! -{dmg} HP (hunger {self.hunger}/10)")
             else:
@@ -90,16 +97,24 @@ class PlayerAgent(Agent):
         if self._turn_since_thirst >= self.cfg.thirst_interval:
             self._turn_since_thirst = 0
             self.thirst = min(10, self.thirst + 1)
-            if self.thirst >= 7:
-                dmg = 6 if self.thirst >= 10 else 3
+            if self.thirst >= 10:
+                self.health = 0
+                self.messages.append("💀 Water finished! Dehydration reached 10/10. You died.")
+            elif self.thirst >= 7:
+                dmg = 3
                 self.health = max(0, self.health - dmg)
                 self.messages.append(f"⚠️ Dehydration! -{dmg} HP (thirst {self.thirst}/10)")
             else:
                 self.messages.append(f"💧 Feeling thirsty ({self.thirst}/10)")
 
-        if self.energy <= 10:
+        if self.energy <= 0:
+            self.health = 0
+            self.messages.append("💀 Total exhaustion! Energy reached 0.")
+        elif self.energy <= 10:
             self.health = max(0, self.health - 2)
             self.messages.append("😓 Exhausted! -2 HP")
+
+        self.check_survival()
 
     # ---------------------------------------------------------------------- #
     # Movement                                                                 #
@@ -109,6 +124,14 @@ class PlayerAgent(Agent):
         """
         Attempt to move by (dx, dy).  Returns True on success.
         """
+        self.check_survival()
+        if not self.is_alive():
+            cause = self.death_cause()
+            self.messages.append(f"💀 Cannot move: {cause}")
+            if hasattr(self.model, "state") and self.model.state == "playing":
+                self.model._defeat(cause)
+            return False
+
         nx, ny = self.x + dx, self.y + dy
         if not self._in_bounds(nx, ny):
             self.messages.append("🚫 Can't move there (boundary).")
@@ -139,6 +162,13 @@ class PlayerAgent(Agent):
             dmg = self.cfg.hazard_damage
             self.health = max(0, self.health - dmg)
             self.messages.append(f"⚠️ Hazardous area! -{dmg} HP")
+
+        # check survival immediately after moving
+        self.check_survival()
+        if not self.is_alive():
+            cause = self.death_cause()
+            self.messages.append(cause)
+            self.model._defeat(cause)
 
         return True
 
@@ -206,11 +236,54 @@ class PlayerAgent(Agent):
         self.messages.append(f"😴 Rested. +{restored} energy.")
 
     # ---------------------------------------------------------------------- #
-    # Status                                                                   #
+    # Status & Survival                                                        #
     # ---------------------------------------------------------------------- #
 
+    def death_cause(self) -> str:
+        """Return specific descriptive cause of death."""
+        if self.thirst >= 10:
+            return "💧 You died of dehydration! Water ran out."
+        if self.hunger >= 10:
+            return "🍖 You died of starvation! Food ran out."
+        if self.energy <= 0:
+            return "⚡ You collapsed from extreme exhaustion! Energy ran out."
+        if self.health <= 0:
+            return "💀 You succumbed to your injuries! Health reached 0."
+        return "💀 You didn't survive the island."
+
+    def check_survival(self):
+        """
+        Check vital survival tools and stats.
+        If hunger or thirst reaches max (10/10), attempt emergency consumption
+        from inventory. If supplies/tools are finished, the player perishes.
+        If energy reaches 0, player collapses.
+        """
+        # Thirst done (10/10 dehydration, water finished)
+        if self.thirst >= 10:
+            self.health = 0
+            self.messages.append("💀 Water finished! You died of severe dehydration.")
+
+        # Hunger done (10/10 starvation, food finished)
+        if self.hunger >= 10:
+            self.health = 0
+            self.messages.append("💀 Food finished! You died of severe starvation.")
+
+        # Energy done (0/100, energy finished)
+        if self.energy <= 0:
+            self.health = 0
+            self.messages.append("💀 Energy finished! You collapsed from extreme exhaustion.")
+
+        # Health done (0/100, health finished)
+        if self.health <= 0:
+            self.health = 0
+
+        if not self.is_alive():
+            if hasattr(self.model, "state") and self.model.state == "playing":
+                self.model._defeat(self.death_cause())
+
     def is_alive(self) -> bool:
-        return self.health > 0
+        """Player is alive only when health, energy, food, and water are not depleted."""
+        return self.health > 0 and self.energy > 0 and self.hunger < 10 and self.thirst < 10
 
     def status_dict(self) -> Dict[str, Any]:
         return {

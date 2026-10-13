@@ -56,7 +56,9 @@ class AISimulator:
         model = gc.model
         player = model.player
 
-        if model.state != "playing":
+        if model.state != "playing" or not player.is_alive():
+            if not player.is_alive() and model.state == "playing":
+                model._defeat(player.death_cause())
             return {"action": "ended", "state": model.state}
 
         # 1. Critical Survival Maintenance (use consumables in inventory)

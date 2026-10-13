@@ -66,6 +66,11 @@ class GameController:
 
     def move(self, direction: str) -> bool:
         """Move the player one step. Returns True on success."""
+        if not self.model.player.is_alive():
+            cause = self.model.player.death_cause()
+            if self.model.state == "playing":
+                self.model._defeat(cause)
+            return False
         if not self._can_act():
             return False
         dx, dy = self.DIRECTION_MAP.get(direction.lower(), (0, 0))
@@ -83,10 +88,19 @@ class GameController:
             msgs = self.model.player.pop_messages()
             for m in msgs:
                 self._push_log(m)
+            if not self.model.player.is_alive():
+                cause = self.model.player.death_cause()
+                if self.model.state == "playing":
+                    self.model._defeat(cause)
         return ok
 
     def move_to_cell(self, tx: int, ty: int) -> bool:
         """Click-to-move: move one step toward (tx, ty) using A*."""
+        if not self.model.player.is_alive():
+            cause = self.model.player.death_cause()
+            if self.model.state == "playing":
+                self.model._defeat(cause)
+            return False
         if not self._can_act():
             return False
         px, py = self.model.player.x, self.model.player.y
@@ -113,6 +127,9 @@ class GameController:
             msgs = self.model.player.pop_messages()
             for m in msgs:
                 self._push_log(m)
+            if not self.model.player.is_alive():
+                cause = self.model.player.death_cause()
+                self.model._defeat(cause)
         return ok
 
     # ------------------------------------------------------------------ #
@@ -328,7 +345,7 @@ class GameController:
     # ------------------------------------------------------------------ #
 
     def _can_act(self) -> bool:
-        return self.model.state == "playing"
+        return self.model.state == "playing" and self.model.player.is_alive()
 
     def get_nearby_interactables(self) -> List[WorldObject]:
         p = self.model.player

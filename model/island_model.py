@@ -175,9 +175,10 @@ class IslandModel(Model):
             self._defeat("⏰ Time ran out before rescue arrived.")
             return
 
-        # --- check health ---
+        # --- check health & survival stats ---
         if not self.player.is_alive():
-            self._defeat("💀 You didn't survive the island.")
+            cause = self.player.death_cause()
+            self._defeat(cause)
             return
 
         # --- mission stage advances ---
