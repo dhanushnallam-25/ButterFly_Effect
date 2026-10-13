@@ -558,7 +558,6 @@ def GameScreen():
                 solara.Button(
                     "⏹️ Stop Sim",
                     on_click=stop_simulation,
-                    id="btn-simulate-header",
                     classes=["btn-action-simulate", "btn-action-stop-sim"],
                     style="background:linear-gradient(135deg,#ef4444,#dc2626); border:1px solid #f87171; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 12px rgba(239,68,68,0.6);",
                 )
@@ -566,7 +565,6 @@ def GameScreen():
                 solara.Button(
                     "⚡ Simulate (A*)",
                     on_click=start_simulation,
-                    id="btn-simulate-header",
                     classes=["btn-action-simulate", "btn-action-start-sim"],
                     style="background:linear-gradient(135deg,#7c3aed,#22d3ee); border:1px solid #38bdf8; border-radius:6px; color:#fff; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 10px rgba(124,58,237,0.4);",
                 )
@@ -575,7 +573,6 @@ def GameScreen():
             solara.Button(
                 paused_label,
                 on_click=handle_pause,
-                id="btn-pause",
                 classes=["btn-action-pause"],
                 style=f"background:{COLORS['bg_card']}; border:1px solid {COLORS['border']}; border-radius:6px; color:{COLORS['text_primary']}; padding:5px 12px; font-size:12px; cursor:pointer;",
             )
